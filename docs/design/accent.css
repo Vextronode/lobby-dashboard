@@ -1,0 +1,11 @@
+/* Opsi aksen. Ditimpa per frame, setelah token tema. C (acc-brand) = token bawaan v2.css. */
+.theme-dark.acc-teal  { --accent: #5ec4c0; --brand: var(--ink-1); }
+.theme-light.acc-teal { --accent: #0c7270; --brand: var(--ink-1); }
+.theme-dark.acc-orange  { --accent: #f47b20; --brand: var(--ink-1); }
+.theme-light.acc-orange { --accent: #a8481a; --brand: var(--ink-1); }
+
+/* Mobile gelap memakai token TV */
+.m.theme-dark .blk, .m.theme-light .blk { color: var(--on-status); }
+
+/* Peraga fokus keyboard (R-32): cincin 3px warna aksen */
+.focus-demo { outline: 3px solid var(--accent); outline-offset: 2px; }
