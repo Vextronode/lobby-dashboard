@@ -1,4 +1,4 @@
-import { appLinkIdSchema, appLinkSchema, weatherIconSchema } from '@lobby/contract';
+import { appLinkIdSchema, appLinkSchema, weatherIconSchema, type AppLink } from '@lobby/contract';
 import { z } from 'zod';
 
 const positiveIntSchema = z.number().int().positive();
@@ -22,11 +22,11 @@ const hhmmSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'expected HH:MM
 /**
  * `config/lobby.config.json`. Strict objects so a misspelled key fails at start instead of being
  * silently ignored. Defaults in the committed file follow the specs referenced per field.
+ * Domains are not in this file: `public_url` and the app link URLs come from the environment
+ * (see `resolveConfig`), so switching domains means editing one env file.
  */
 export const lobbyConfigSchema = z.strictObject({
   village_code: z.string().min(1),
-  /** URL encoded in the TV QR code (F11 R-1). */
-  public_url: z.url(),
   modules: z.strictObject({
     status: moduleTimingSchema,
     quake_pangandaran: moduleTimingSchema,
@@ -62,9 +62,9 @@ export const lobbyConfigSchema = z.strictObject({
   tips: z
     .array(z.string().trim().min(1))
     .min(MIN_TIPS, `at least ${String(MIN_TIPS)} tips required`),
-  /** The three "Aplikasi Desa" cards (F11 R-5). */
+  /** The three "Aplikasi Desa" cards (F11 R-5); each URL is the app's base URL from the env. */
   app_links: z
-    .array(appLinkSchema.strict())
+    .array(appLinkSchema.omit({ url: true }).strict())
     .length(appLinkIdSchema.options.length)
     .refine((links) => new Set(links.map((link) => link.id)).size === links.length, {
       message: 'app_links ids must be unique',
@@ -79,4 +79,12 @@ export const lobbyConfigSchema = z.strictObject({
   devices: z.array(z.string().min(1)),
 });
 
-export type LobbyConfig = z.infer<typeof lobbyConfigSchema>;
+/** Config as read from the file, before env values are added. */
+export type LobbyConfigFile = z.infer<typeof lobbyConfigSchema>;
+
+/** Config used at runtime: the file plus the URLs taken from the env. */
+export type LobbyConfig = Omit<LobbyConfigFile, 'app_links'> & {
+  /** URL encoded in the TV QR code (F11 R-1). */
+  public_url: string;
+  app_links: AppLink[];
+};

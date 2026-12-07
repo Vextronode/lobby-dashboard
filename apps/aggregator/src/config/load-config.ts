@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { z } from 'zod';
-import { lobbyConfigSchema, type LobbyConfig } from './config-schema';
+import type { AppLinkId } from '@lobby/contract';
+import { lobbyConfigSchema, type LobbyConfig, type LobbyConfigFile } from './config-schema';
 import { envSchema, type Env } from './env-schema';
 
 export type LoadResult<T> = { ok: true; value: T } | { ok: false; message: string };
@@ -25,7 +26,7 @@ export function parseEnv(source: Readonly<Record<string, string | undefined>>): 
 }
 
 /** Reads and validates `lobby.config.json`. */
-export function loadConfig(path: string): LoadResult<LobbyConfig> {
+export function loadConfig(path: string): LoadResult<LobbyConfigFile> {
   let raw: unknown;
   try {
     raw = JSON.parse(readFileSync(path, 'utf8'));
@@ -37,10 +38,31 @@ export function loadConfig(path: string): LoadResult<LobbyConfig> {
 }
 
 /** Validates an already-parsed config object. */
-export function parseConfig(raw: unknown, source: string): LoadResult<LobbyConfig> {
+export function parseConfig(raw: unknown, source: string): LoadResult<LobbyConfigFile> {
   const result = lobbyConfigSchema.safeParse(raw);
   if (!result.success) {
     return { ok: false, message: `Invalid config (${source}):\n${formatIssues(result.error)}` };
   }
   return { ok: true, value: result.data };
+}
+
+/** Env values that carry domains. */
+export type DomainEnv = Pick<
+  Env,
+  'SIGAP_BASE_URL' | 'SID_BASE_URL' | 'CIMART_BASE_URL' | 'LOBBY_PUBLIC_URL'
+>;
+
+const BASE_URL_KEY: Readonly<Record<AppLinkId, keyof DomainEnv>> = {
+  sigap: 'SIGAP_BASE_URL',
+  sid: 'SID_BASE_URL',
+  cimart: 'CIMART_BASE_URL',
+};
+
+/** Adds the env domains to the file config: QR target and one link per app. */
+export function resolveConfig(file: LobbyConfigFile, env: DomainEnv): LobbyConfig {
+  return {
+    ...file,
+    public_url: env.LOBBY_PUBLIC_URL,
+    app_links: file.app_links.map((link) => ({ ...link, url: env[BASE_URL_KEY[link.id]] })),
+  };
 }

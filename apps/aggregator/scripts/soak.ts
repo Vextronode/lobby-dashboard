@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createMockApp } from '@lobby/mock-upstream/app';
 import { createAggregator } from '../src/aggregator';
 import { MODULE_IDS } from '../src/modules/module-data';
-import { loadConfig, parseEnv } from '../src/config/load-config';
+import { loadConfig, parseEnv, resolveConfig } from '../src/config/load-config';
 import { createLogger } from '../src/observability/logger';
 
 const DEFAULT_MINUTES = 120;
@@ -26,6 +26,7 @@ const env = parseEnv({
   SIGAP_BASE_URL: `${MOCK_ORIGIN}/sigap`,
   SID_BASE_URL: `${MOCK_ORIGIN}/sid`,
   CIMART_BASE_URL: `${MOCK_ORIGIN}/cimart`,
+  LOBBY_PUBLIC_URL: `${MOCK_ORIGIN}/lobby/`,
   DATA_DIR: dataDir,
 });
 if (!config.ok || !env.ok) throw new Error('invalid soak setup');
@@ -44,7 +45,7 @@ const fastModules = Object.fromEntries(
 const mock = createMockApp({ scenario: 'normal' });
 const aggregator = await createAggregator({
   env: env.value,
-  config: { ...config.value, modules: fastModules },
+  config: { ...resolveConfig(config.value, env.value), modules: fastModules },
   fetchImpl: (input, init) => Promise.resolve(mock.request(input, init)),
   now: () => new Date(),
   logger: createLogger({ level: 'warn' }),

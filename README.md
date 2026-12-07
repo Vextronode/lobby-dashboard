@@ -22,6 +22,19 @@ pnpm dev
 
 Skenario mock dipilih dengan `MOCK_SCENARIO=<nama>` saat start, atau saat berjalan lewat `http://localhost:8090/__scenario/<nama>`. Daftar skenario ada di [tools/mock-upstream/src/scenarios.ts](tools/mock-upstream/src/scenarios.ts).
 
+### Dev dengan data asli
+
+Buat `apps/aggregator/.env` (tidak dicommit). Isinya menimpa [apps/aggregator/dev.env](apps/aggregator/dev.env), jadi aggregator membaca upstream asli, bukan mock:
+
+```env
+SIGAP_BASE_URL=https://sigap.example.id
+SID_BASE_URL=https://sid.example.id
+CIMART_BASE_URL=https://cimart.example.id
+DATA_DIR=./data/real
+```
+
+Pindah domain cukup dengan mengubah file itu lalu menjalankan ulang `pnpm dev`; hapus file itu untuk kembali ke mock. `DATA_DIR` dipisah supaya snapshot data asli tidak tercampur dengan data mock.
+
 ## Perintah
 
 | Perintah      | Isi                                         |
