@@ -1,3 +1,5 @@
+import '@fontsource-variable/atkinson-hyperlegible-next';
+import './design/tokens.css';
 import { assertNever } from '@lobby/core';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
