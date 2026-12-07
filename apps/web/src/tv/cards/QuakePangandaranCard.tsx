@@ -1,7 +1,8 @@
 import type { ModuleEnvelope, Quake } from '@lobby/contract';
-import { formatWibDateTimeId, formatWibTime } from '@lobby/core';
-import styles from '../../design/cards.module.css';
+import { formatWibDateTimeId } from '@lobby/core';
+import styles from '../../design/panels.module.css';
 import { copy } from '../../shared/copy/id';
+import { staleLabel } from './slide';
 
 export interface QuakePangandaranCardProps {
   readonly module: ModuleEnvelope<Quake | null>;
@@ -10,55 +11,45 @@ export interface QuakePangandaranCardProps {
 
 const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
+/** Pangandaran quake card (F05). Static: never rotates (F10 R-6). */
 export function QuakePangandaranCard({ module, serverTimeMs }: QuakePangandaranCardProps) {
   const { data, state, fetched_at } = module;
+  const stale = staleLabel(module);
+
+  const head = (aged = false) => (
+    <div className={styles.cardHead}>
+      <h2 className={styles.cardTitle}>{copy.quakePangandaran.cardTitle}</h2>
+      <span className={styles.headMeta}>
+        {stale ? <span className={styles.meta}>{stale}</span> : null}
+        {aged ? <span className={styles.age}>{copy.quakePangandaran.olderThan24h}</span> : null}
+      </span>
+    </div>
+  );
 
   if (state === 'loading') {
     return (
-      <div className={styles.card} style={{ height: '100%' }}>
-        <div className={styles.cardHeader}>
-          <div className={styles.cardHeaderLeft}>
-            <h2 className={styles.cardTitle}>{copy.quakePangandaran.cardTitle}</h2>
-          </div>
-        </div>
-        <div className={styles.cardBody}>
-          <div className={styles.loadingPulse} />
-        </div>
+      <div className={styles.card}>
+        {head()}
+        <p className={styles.loading}>{copy.common.loading}</p>
       </div>
     );
   }
 
-  if (state === 'unavailable' || (!data && state !== 'ok')) {
+  if (state === 'unavailable') {
     return (
-      <div className={styles.card} style={{ height: '100%' }}>
-        <div className={styles.cardHeader}>
-          <div className={styles.cardHeaderLeft}>
-            <h2 className={styles.cardTitle}>{copy.quakePangandaran.cardTitle}</h2>
-          </div>
-        </div>
-        <div className={styles.cardBody}>
-          <p className={styles.errorText}>{copy.quakePangandaran.unavailable}</p>
-        </div>
+      <div className={styles.card}>
+        {head()}
+        <p className={styles.cardSentence}>{copy.quakePangandaran.unavailable}</p>
       </div>
     );
   }
 
+  // F05 R-6: `data: null` is a successful answer meaning no relevant quake.
   if (data === null) {
     return (
-      <div className={styles.card} style={{ height: '100%' }}>
-        <div className={styles.cardHeader}>
-          <div className={styles.cardHeaderLeft}>
-            <h2 className={styles.cardTitle}>{copy.quakePangandaran.cardTitle}</h2>
-          </div>
-          {state === 'stale' && fetched_at && (
-            <span className={styles.cardHeaderMeta}>
-              {copy.common.perHour(formatWibTime(new Date(fetched_at)))}
-            </span>
-          )}
-        </div>
-        <div className={styles.cardBody}>
-          <p className={styles.cardTextMuted}>{copy.quakePangandaran.noImpact}</p>
-        </div>
+      <div className={styles.card}>
+        {head()}
+        <p className={styles.cardSentence}>{copy.quakePangandaran.noImpact}</p>
       </div>
     );
   }
@@ -66,125 +57,20 @@ export function QuakePangandaranCard({ module, serverTimeMs }: QuakePangandaranC
   const eventTime = new Date(data.updated_at);
   const now = serverTimeMs ?? (fetched_at ? new Date(fetched_at).getTime() : 0);
   const isOlderThan24h = now > 0 && now - eventTime.getTime() > TWENTY_FOUR_HOURS_MS;
-  const timeText = formatWibDateTimeId(eventTime);
-
-  const cardClasses = [styles.card, state === 'stale' ? styles.cardStale : '']
-    .filter(Boolean)
-    .join(' ');
-
-  const gaugePercent = Math.min(Math.max(((data.magnitude - 2) / 6) * 100, 2), 98);
 
   return (
-    <div className={cardClasses} style={{ height: '100%' }}>
-      <div className={styles.cardHeader}>
-        <div className={styles.cardHeaderLeft}>
-          <h2 className={styles.cardTitle}>{copy.quakePangandaran.cardTitle}</h2>
-        </div>
-        <span className={styles.categoryBadge}>Sensor BMKG</span>
+    <div className={[styles.card, isOlderThan24h ? styles.aged : ''].filter(Boolean).join(' ')}>
+      {head(isOlderThan24h)}
+      <div className={styles.quakeTop}>
+        <span className={styles.big}>M {data.magnitude.toFixed(1)}</span>
+        <span className={styles.facts}>
+          <span>{copy.quakePangandaran.distance(data.distance_to_village_km)}</span>
+          <span>{copy.quakePangandaran.depth(data.depth)}</span>
+        </span>
       </div>
-
-      <div
-        className={styles.cardBody}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          gap: '12px',
-        }}
-      >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            <div className={styles.giantMetric}>M {data.magnitude.toFixed(1)}</div>
-            {data.potential ? (
-              <div className={styles.categoryBadge}>
-                <span>{data.potential}</span>
-              </div>
-            ) : null}
-          </div>
-
-          <div
-            style={{
-              fontSize: '13px',
-              fontWeight: 700,
-              color: 'var(--color-text-primary)',
-              marginTop: '4px',
-            }}
-          >
-            {data.location}
-          </div>
-        </div>
-
-        <div style={{ marginTop: '2px', marginBottom: '2px' }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: '10px',
-              color: 'var(--color-text-muted)',
-              marginBottom: '6px',
-              fontWeight: 600,
-            }}
-          >
-            <span>Skala Rendah (M 2-3)</span>
-            <span>Skala Sedang (M 4-5)</span>
-            <span>Skala Kuat (M 6+)</span>
-          </div>
-          <div
-            style={{
-              position: 'relative',
-              width: '100%',
-              height: '8px',
-              borderRadius: '4px',
-              background:
-                'linear-gradient(90deg, #10b981 0%, #3b82f6 35%, #f59e0b 70%, #ef4444 100%)',
-            }}
-          >
-            <div
-              style={{
-                position: 'absolute',
-                top: '-4px',
-                left: `${gaugePercent.toString()}%`,
-                width: '16px',
-                height: '16px',
-                borderRadius: '50%',
-                backgroundColor: '#ffffff',
-                border: '3px solid #475569',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.25)',
-                transform: 'translateX(-50%)',
-              }}
-            />
-          </div>
-        </div>
-
-        <div className={styles.bentoGrid2x2}>
-          <div className={styles.metricBox}>
-            <div className={styles.metricBoxLabel}>Jarak ke Desa</div>
-            <div className={styles.metricBoxValue} style={{ fontSize: '18px' }}>
-              {data.distance_to_village_km.toString()} km
-            </div>
-          </div>
-          <div className={styles.metricBox}>
-            <div className={styles.metricBoxLabel}>Kedalaman Gempa</div>
-            <div className={styles.metricBoxValue} style={{ fontSize: '18px' }}>
-              {data.depth}
-            </div>
-          </div>
-          <div className={styles.metricBox}>
-            <div className={styles.metricBoxLabel}>Waktu Kejadian</div>
-            <div
-              style={{
-                fontSize: '12px',
-                fontWeight: 700,
-                color: 'var(--color-text-primary)',
-                marginTop: '4px',
-                lineHeight: 1.3,
-              }}
-            >
-              {isOlderThan24h ? copy.quakePangandaran.olderThan24h : timeText}
-            </div>
-          </div>
-        </div>
-      </div>
+      <span className={styles.location}>{data.location}</span>
+      <span className={styles.sub}>{formatWibDateTimeId(eventTime)}</span>
+      {data.potential ? <span className={styles.potential}>{data.potential}</span> : null}
     </div>
   );
 }

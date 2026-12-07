@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateBeat, calculateSlideIndex, resolveSlideCount } from '../src/rotation';
+import { calculateBeat, calculateSlideIndex, paginate, resolveSlideCount } from '../src/rotation';
 
 describe('F10: Synchronous Rotation Engine', () => {
   it('calculateBeat divides server time by 15 000 ms (F10 R-1)', () => {
@@ -49,5 +49,13 @@ describe('F10: Synchronous Rotation Engine', () => {
 
   it('resolveSlideCount immediately accepts target if current count was 0', () => {
     expect(resolveSlideCount(0, 3, 1)).toBe(3);
+  });
+
+  it('paginate splits 7 items into pages of 3, 3, 1 (AC-F06-3)', () => {
+    expect(paginate([1, 2, 3, 4, 5, 6, 7], 3)).toEqual([[1, 2, 3], [4, 5, 6], [7]]);
+  });
+
+  it('paginate returns no pages for an empty list', () => {
+    expect(paginate([], 3)).toEqual([]);
   });
 });

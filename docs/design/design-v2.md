@@ -156,6 +156,7 @@ Teks baru atau berubah di mockup. Belum diubah di kode.
 - **F10 dan layout:** layout sekarang memakai **satu** panel berisi 5 topik yang berputar. Spec F10 menggambarkan beberapa card yang masing-masing berotasi, dan F07 menempatkan Profil Warga di kolom kanan.
   - Usulan: catat di spec bahwa Layanan Surat, Profil Warga, Cuaca, CiMart, dan Gempa Terkini berbagi satu panel.
   - Aturan ketukan 15 detik dan "tanpa animasi panjang" tetap berlaku.
+  - Keputusan (langkah 3): slide setiap topik dijejer berurutan dalam satu siklus panel (Surat → Profil → Cuaca → CiMart → Gempa), dan panel memakai `ketukan mod n` dengan n = jumlah semua slide (F10 R-2, R-4). Contoh data normal: 13 slide; CiMart fase 1 dengan 8 produk dan 7 gempa: 20 slide (±5 menit).
 - **Ticker:** teks bergerak terus lebih dari 5 detik tanpa tombol jeda (R-39). Ini pengecualian kiosk: TV tidak punya input. Mobile tidak memakai ticker.
 
 ## 8. Keputusan

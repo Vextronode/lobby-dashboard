@@ -645,7 +645,7 @@ test.describe('TV cards show only upstream data (no fabricated claims)', () => {
     await page.goto('/tv');
 
     const cards = page.locator('main');
-    await expect(cards.getByText('Pelayanan Surat Administrasi Warga')).toBeAttached();
+    await expect(cards.getByText('Selesai diproses')).toBeAttached();
     await expect(cards).not.toContainText('Jenis Surat Terbanyak');
     await expect(cards).not.toContainText('Surat Keterangan');
   });

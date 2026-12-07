@@ -80,6 +80,7 @@ export const copy = {
     unavailable: 'Data kependudukan belum tersedia',
     asOf: (date: string) => `Data per ${date}`,
     totalCitizens: 'Total Jiwa',
+    people: 'jiwa',
     households: 'Kepala Keluarga (KK)',
     male: 'Laki-laki',
     female: 'Perempuan',
@@ -94,7 +95,7 @@ export const copy = {
     suppressed: '<10',
     otherSummary: (others: string, nonWorking: string, unfilled: string) =>
       `+ ${others} lainnya · ${nonWorking} belum bekerja/pelajar/IRT · ${unfilled} belum diisi`,
-    unassignedHamlet: 'Wilayah lain / belum tercatat',
+    unassignedHamlet: 'Belum diisi',
   },
   letters: {
     cardTitle: 'Layanan Surat Desa',
@@ -111,6 +112,7 @@ export const copy = {
     cardTitle: 'Etalase CiMart',
     unavailable: 'Belanja produk warga Cibenda di CiMart',
     phase0Title: 'CiMart Segera Hadir',
+    phase0WhatTitle: 'Apa itu CiMart?',
     phase0Description: 'Marketplace lokal Desa Cibenda untuk produk warga dan wisatawan.',
     phase0Cta:
       'Punya usaha di Cibenda? Daftar lewat Surat Keterangan Usaha (SKU) dari Kantor Desa.',

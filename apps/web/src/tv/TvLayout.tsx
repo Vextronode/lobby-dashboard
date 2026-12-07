@@ -75,7 +75,10 @@ export function TvLayout({ status, content, serverTimeOffsetMs }: TvLayoutProps)
           {modules && (
             <>
               <PopulationCard module={modules.sid_population} />
-              <QuakePangandaranCard module={modules.quake_pangandaran} />
+              <QuakePangandaranCard
+                module={modules.quake_pangandaran}
+                serverTimeMs={clockDate.getTime()}
+              />
             </>
           )}
         </section>

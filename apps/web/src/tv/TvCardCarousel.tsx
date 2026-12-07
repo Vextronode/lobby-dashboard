@@ -1,112 +1,90 @@
 import type { ContentResponse } from '@lobby/contract';
 import { useState } from 'react';
-import styles from '../design/cards.module.css';
+import styles from '../design/panels.module.css';
 import { useGlobalBeat } from '../shared/hooks/useGlobalBeat';
-import { CiMartCard } from './cards/CiMartCard';
-import { CitizenProfileCard } from './cards/CitizenProfileCard';
-import { LetterServicesCard } from './cards/LetterServicesCard';
-import { QuakeListCard } from './cards/QuakeListCard';
-import { WeatherCard } from './cards/WeatherCard';
+import { cimartSlides } from './cards/CiMartCard';
+import { profileSlides } from './cards/CitizenProfileCard';
+import { letterSlides } from './cards/LetterServicesCard';
+import { quakeListSlides } from './cards/QuakeListCard';
+import { cx, type TopicSlide } from './cards/slide';
+import { weatherSlides } from './cards/WeatherCard';
 
 export interface TvCardCarouselProps {
   readonly modules: ContentResponse['modules'];
   readonly serverTimeOffsetMs?: number;
 }
 
-const TOTAL_SLIDES = 5;
+type Modules = ContentResponse['modules'];
 
-const SLIDE_TITLES = [
-  'Layanan Surat Desa',
-  'Profil Warga Desa',
-  'Prakiraan Cuaca',
-  'Etalase CiMart',
-  'Gempa Terkini BMKG',
+interface PanelSlide extends TopicSlide {
+  readonly topic: number;
+}
+
+const TOPICS = [
+  { name: 'Layanan Surat Desa', slides: (m: Modules) => letterSlides(m.sid_services) },
+  { name: 'Profil Warga Desa', slides: (m: Modules) => profileSlides(m.sid_population) },
+  { name: 'Prakiraan Cuaca', slides: (m: Modules) => weatherSlides(m.weather) },
+  { name: 'Etalase CiMart', slides: (m: Modules) => cimartSlides(m.cimart) },
+  { name: 'Gempa Terkini BMKG', slides: (m: Modules) => quakeListSlides(m.quake_list) },
 ] as const;
 
-export function TvCardCarousel({ modules, serverTimeOffsetMs = 0 }: TvCardCarouselProps) {
-  const { slideIndex: beatSlideIndex } = useGlobalBeat(TOTAL_SLIDES, serverTimeOffsetMs);
-  const [manualIndex, setManualIndex] = useState<number | null>(null);
+/** Every topic's slides, in topic order: the panel's n for F10 R-2. */
+function panelSlides(modules: Modules): PanelSlide[] {
+  return TOPICS.flatMap((topic, index) =>
+    topic.slides(modules).map((slide) => ({ ...slide, topic: index })),
+  );
+}
 
-  const activeIndex = manualIndex ?? beatSlideIndex;
+/**
+ * The TV topic panel: five topics share one panel and show their slides one after another, one
+ * slide per 15-second beat (F10). The TV has no input, so the topic row is a label, not tabs.
+ */
+export function TvCardCarousel({ modules, serverTimeOffsetMs = 0 }: TvCardCarouselProps) {
+  const latest = panelSlides(modules);
+  const { slideIndex, activeSlideCount } = useGlobalBeat(latest.length, serverTimeOffsetMs);
+
+  // F10 R-4: data that changes n waits for the beat where the new cycle starts. Until then the
+  // panel keeps showing the data it rotated with.
+  const [heldModules, setHeldModules] = useState(modules);
+  const countApplied = latest.length === activeSlideCount;
+  if (countApplied && heldModules !== modules) setHeldModules(modules);
+
+  const slides = countApplied ? latest : panelSlides(heldModules);
+  const activeIndex = slides.length > 0 ? slideIndex % slides.length : 0;
+  const activeTopic = slides[activeIndex]?.topic ?? 0;
 
   return (
-    <div className={styles.carouselContainer}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-        <div className={styles.carouselNavbar}>
-          <div className={styles.carouselTabs}>
-            {SLIDE_TITLES.map((title, idx) => {
-              const isActive = idx === activeIndex;
-              const tabClasses = [styles.carouselTab, isActive ? styles.carouselTabActive : '']
-                .filter(Boolean)
-                .join(' ');
-
-              return (
-                <button
-                  type="button"
-                  key={title}
-                  className={tabClasses}
-                  onClick={() => {
-                    setManualIndex(idx);
-                  }}
-                >
-                  <span className={styles.tabNumber}>{(idx + 1).toString().padStart(2, '0')}</span>
-                  <span>{title}</span>
-                </button>
-              );
-            })}
+    <section className={styles.panel} aria-label="Topik">
+      <ol className={styles.topics}>
+        {TOPICS.map((topic, index) => (
+          <li
+            key={topic.name}
+            className={cx(styles.topic, index === activeTopic && styles.topicOn)}
+            aria-current={index === activeTopic ? 'true' : undefined}
+          >
+            {topic.name}
+          </li>
+        ))}
+      </ol>
+      <div className={styles.body}>
+        {slides.map((slide, index) => (
+          <div
+            key={`${slide.topic.toString()}-${slide.key}`}
+            className={styles.slide}
+            hidden={index !== activeIndex}
+          >
+            {slide.title || slide.meta ? (
+              <div className={styles.slideHead}>
+                {slide.title ? <h3 className={styles.slideTitle}>{slide.title}</h3> : <span />}
+                {slide.meta ? <span className={styles.meta}>{slide.meta}</span> : null}
+              </div>
+            ) : (
+              <span />
+            )}
+            <div className={styles.slideBody}>{slide.body}</div>
           </div>
-
-          <div className={styles.carouselCounter}>
-            <span>
-              {(activeIndex + 1).toString().padStart(2, '0')} /{' '}
-              {TOTAL_SLIDES.toString().padStart(2, '0')}
-            </span>
-            <span className={styles.carouselDots}>
-              {Array.from({ length: TOTAL_SLIDES }, (_, i) => (
-                <span
-                  key={i}
-                  className={i === activeIndex ? styles.carouselDotActive : styles.carouselDot}
-                >
-                  {i === activeIndex ? '●' : '○'}
-                </span>
-              ))}
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.carouselProgressTrack}>
-          <div key={activeIndex} className={styles.carouselProgressFill} />
-        </div>
+        ))}
       </div>
-
-      <div className={styles.carouselContent}>
-        <div
-          className={styles.carouselTrack}
-          style={{ transform: `translateX(-${(activeIndex * 100).toString()}%)` }}
-        >
-          <div className={styles.carouselSlide}>
-            <LetterServicesCard
-              module={modules.sid_services}
-              serverTimeOffsetMs={serverTimeOffsetMs}
-            />
-          </div>
-          <div className={styles.carouselSlide}>
-            <CitizenProfileCard
-              module={modules.sid_population}
-              serverTimeOffsetMs={serverTimeOffsetMs}
-            />
-          </div>
-          <div className={styles.carouselSlide}>
-            <WeatherCard module={modules.weather} serverTimeOffsetMs={serverTimeOffsetMs} />
-          </div>
-          <div className={styles.carouselSlide}>
-            <CiMartCard module={modules.cimart} serverTimeOffsetMs={serverTimeOffsetMs} />
-          </div>
-          <div className={styles.carouselSlide}>
-            <QuakeListCard module={modules.quake_list} serverTimeOffsetMs={serverTimeOffsetMs} />
-          </div>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }
