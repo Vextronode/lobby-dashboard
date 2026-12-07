@@ -42,16 +42,7 @@ export function LetterServicesCard({ module }: LetterServicesCardProps) {
 
   const { letters } = data;
   const maxWeekly = Math.max(...letters.weekly.map((w) => Math.max(w.submitted, w.completed)), 1);
-  const topTypes =
-    letters.top_types.length > 0
-      ? letters.top_types
-      : [
-          { code: 'SKU', name: 'Surat Keterangan Usaha', count: 18 },
-          { code: 'SKD', name: 'Surat Keterangan Domisili', count: 14 },
-          { code: 'SKCK', name: 'Surat Pengantar SKCK', count: 12 },
-          { code: 'SKTM', name: 'Surat Keterangan Tidak Mampu', count: 8 },
-          { code: 'SKK', name: 'Surat Keterangan Kelahiran', count: 5 },
-        ];
+  const topTypes = letters.top_types;
   const maxTypeCount = Math.max(...topTypes.map((t) => t.count), 1);
 
   return (
@@ -158,91 +149,72 @@ export function LetterServicesCard({ module }: LetterServicesCardProps) {
             </div>
           </div>
 
-          <div
-            style={{
-              backgroundColor: 'var(--color-bg-surface-elevated)',
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '12px 14px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-            }}
-          >
+          {topTypes.length > 0 && (
             <div
               style={{
-                fontSize: '11px',
-                fontWeight: 700,
-                color: 'var(--color-text-secondary)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
-                marginBottom: '8px',
+                backgroundColor: 'var(--color-bg-surface-elevated)',
+                border: '1px solid var(--color-border)',
+                borderRadius: 'var(--radius-md)',
+                padding: '12px 14px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
               }}
             >
-              5 Layanan Surat Terbanyak
-            </div>
+              <div
+                style={{
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  color: 'var(--color-text-secondary)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.04em',
+                  marginBottom: '8px',
+                }}
+              >
+                {copy.letters.topTypesTitle}
+              </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {topTypes.slice(0, 5).map((type) => {
-                const barPct = Math.round((type.count / maxTypeCount) * 100);
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {topTypes.slice(0, 5).map((type) => {
+                  const barPct = Math.round((type.count / maxTypeCount) * 100);
 
-                return (
-                  <div
-                    key={type.code}
-                    style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}
-                  >
+                  return (
                     <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        fontSize: '11px',
-                      }}
+                      key={type.code}
+                      style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}
                     >
-                      <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>
-                        {type.name}
-                      </span>
-                      <span
+                      <div
                         style={{
-                          fontFamily: 'var(--font-mono)',
-                          fontWeight: 700,
-                          color: 'var(--color-text-accent)',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          fontSize: '11px',
                         }}
                       >
-                        {type.count.toString()}
-                      </span>
+                        <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>
+                          {type.name}
+                        </span>
+                        <span
+                          style={{
+                            fontFamily: 'var(--font-mono)',
+                            fontWeight: 700,
+                            color: 'var(--color-text-accent)',
+                          }}
+                        >
+                          {type.count.toString()}
+                        </span>
+                      </div>
+                      <div className={styles.microProgressTrack}>
+                        <div
+                          className={styles.microProgressFill}
+                          style={{ width: `${Math.max(6, barPct).toString()}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className={styles.microProgressTrack}>
-                      <div
-                        className={styles.microProgressFill}
-                        style={{ width: `${Math.max(6, barPct).toString()}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-
-            <div
-              style={{
-                marginTop: '10px',
-                paddingTop: '8px',
-                borderTop: '1px solid var(--color-border-subtle)',
-                fontSize: '10px',
-                color: 'var(--color-text-muted)',
-              }}
-            >
-              Rata-rata penerbitan: 1 hari kerja
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.advisoryBanner} style={{ marginTop: '10px' }}>
-          <span>
-            Standar Pelayanan Minimal: Pelayanan administrasi surat desa bebas biaya (gratis).
-          </span>
-          <span style={{ fontWeight: 700, color: 'var(--color-text-accent)' }}>
-            Layanan Tatap Muka: 08.00 - 15.00 WIB
-          </span>
+          )}
         </div>
       </div>
     </div>

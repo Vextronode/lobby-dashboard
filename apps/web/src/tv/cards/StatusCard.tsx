@@ -70,21 +70,12 @@ export function StatusCard({ display }: StatusCardProps) {
             )}
           </div>
 
-          <div className={styles.statusColCard}>
-            <span className={styles.statusColTitle}>Posko Siaga & Evakuasi</span>
-            <span className={styles.statusColText}>Balai Desa Cibenda (Siaga 24 Jam)</span>
-            <span className={styles.statusNoticeText}>
-              Jalur evakuasi utama: Lapang Karanganyar
-            </span>
-          </div>
-
-          <div className={styles.statusColCard}>
-            <span className={styles.statusColTitle}>Jaringan & Pemantauan</span>
-            <span className={styles.statusColText}>Sensor SIGAP BMKG Terhubung Aktif</span>
-            <span className={styles.statusNoticeText}>
-              {formattedTime ? `Sinkronisasi: ${formattedTime} WIB` : 'Pemantauan realtime'}
-            </span>
-          </div>
+          {formattedTime && (
+            <div className={styles.statusColCard}>
+              <span className={styles.statusColTitle}>Jaringan & Pemantauan</span>
+              <span className={styles.statusNoticeText}>Sinkronisasi: {formattedTime} WIB</span>
+            </div>
+          )}
         </div>
       </div>
     </div>
