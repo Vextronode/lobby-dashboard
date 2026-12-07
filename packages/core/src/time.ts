@@ -113,3 +113,15 @@ export function formatWibDateTimeId(instant: Date): string {
   const timeText = formatWibTime(instant);
   return `${dayName}, ${dateText} · ${timeText} WIB`;
 }
+
+/** Calendar month `YYYY-MM` as shown on screen, e.g. "2026-11" → "Nov 2026". */
+export function formatMonthId(month: string): string {
+  const [year = '', monthNumber = ''] = month.split('-');
+  return `${INDONESIA_MONTHS[Number(monthNumber) - 1] ?? ''} ${year}`.trim();
+}
+
+/** Calendar date `YYYY-MM-DD` without the year, e.g. "2026-10-06" → "6 Okt". */
+export function formatDayMonthId(date: string): string {
+  const [, monthNumber = '', day = ''] = date.split('-');
+  return `${Number(day).toString()} ${INDONESIA_MONTHS[Number(monthNumber) - 1] ?? ''}`.trim();
+}

@@ -13,6 +13,18 @@ test.describe('Lobby Dashboard TV Kiosk (LOBBY-03)', () => {
   });
 
   test('/tv shows fullscreen on 1920x1080 desktop', async ({ page }) => {
+    // Fake page clock; the API's server_time follows it so the clock offset does not undo each beat.
+    const t0 = Date.now();
+    let elapsed = 0;
+    await page.clock.install({ time: t0 });
+    await page.route('**/api/lobby/{status,content}*', async (route) => {
+      const response = await route.fetch();
+      const json = (await response.json()) as Record<string, unknown>;
+      await route.fulfill({
+        response,
+        json: { ...json, server_time: new Date(t0 + elapsed).toISOString() },
+      });
+    });
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto('/tv');
     await expect(page.getByRole('heading', { name: /Desa Cibenda/i })).toBeVisible({
@@ -23,23 +35,14 @@ test.describe('Lobby Dashboard TV Kiosk (LOBBY-03)', () => {
       path: test.info().outputPath('tv-fullscreen-1080p.png'),
     });
 
-    // Capture each slide for inspection
-    const tabs = [
-      'Layanan Surat Desa',
-      'Profil Warga Desa',
-      'Prakiraan Cuaca',
-      'Etalase CiMart',
-      'Gempa Terkini BMKG',
-    ];
-    for (let i = 0; i < tabs.length; i++) {
-      const tabName = tabs[i];
-      if (tabName) {
-        await page.getByRole('button', { name: new RegExp(tabName, 'i') }).click();
-        await page.waitForTimeout(600);
-        await page.screenshot({
-          path: test.info().outputPath(`tv-slide-${(i + 1).toString()}.png`),
-        });
-      }
+    // The panel advances one slide per 15-second beat (F10); capture one full cycle for inspection.
+    const slideCount = await page.locator('section[aria-label="Topik"] > div > div').count();
+    for (let i = 1; i <= slideCount; i++) {
+      elapsed += 15_000;
+      await page.clock.runFor(15_000);
+      await page.screenshot({
+        path: test.info().outputPath(`tv-slide-${i.toString().padStart(2, '0')}.png`),
+      });
     }
   });
 

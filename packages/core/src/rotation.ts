@@ -43,3 +43,15 @@ export function resolveSlideCount(
   }
   return currentSlideCount;
 }
+
+/**
+ * Splits a list into pages of `size` items, in order (F06 R-6: 3 rows per page).
+ * @example paginate([1, 2, 3, 4, 5, 6, 7], 3) → [[1, 2, 3], [4, 5, 6], [7]]
+ */
+export function paginate<T>(items: readonly T[], size: number): T[][] {
+  const pages: T[][] = [];
+  for (let start = 0; start < items.length; start += size) {
+    pages.push(items.slice(start, start + size));
+  }
+  return pages;
+}

@@ -1,283 +1,132 @@
-import type { ModuleEnvelope, SidPopulation } from '@lobby/contract';
-import styles from '../../design/cards.module.css';
+import type { ModuleEnvelope, SidPopulation, SidPopulationPublished } from '@lobby/contract';
+import styles from '../../design/panels.module.css';
 import { copy } from '../../shared/copy/id';
+import { cx, staleLabel, type TopicSlide } from './slide';
+import { loadingSlide, sentenceSlide } from './SlideSentence';
 
-export interface CitizenProfileCardProps {
-  readonly module: ModuleEnvelope<SidPopulation>;
-  readonly serverTimeOffsetMs?: number;
+/** A masked count (F07 R-5) is shown as "<10" (AC-F07-8). */
+function countText(count: number | null): string {
+  return count === null ? copy.profile.suppressed : count.toLocaleString('id-ID');
 }
 
-export function CitizenProfileCard({ module }: CitizenProfileCardProps) {
+/**
+ * Citizen profile topic (F07): pyramid, occupations, hamlets. Unpublished or unavailable is one
+ * placeholder slide that does not rotate (AC-F07-7). Stale keeps the data with a time label.
+ */
+export function profileSlides(module: ModuleEnvelope<SidPopulation>): TopicSlide[] {
   const { state, data } = module;
-
-  if (state === 'loading') {
-    return (
-      <div className={styles.card} style={{ height: '100%' }}>
-        <div className={styles.cardHeader}>
-          <div className={styles.cardHeaderLeft}>
-            <h2 className={styles.cardTitle}>{copy.profile.cardTitle}</h2>
-          </div>
-        </div>
-        <div className={styles.cardBody}>
-          <div className={styles.placeholderText}>{copy.common.loading}</div>
-        </div>
-      </div>
-    );
-  }
-
+  if (state === 'loading') return [loadingSlide('profile-loading')];
   if (state === 'unavailable' || !data) {
-    return (
-      <div className={styles.card} style={{ height: '100%' }}>
-        <div className={styles.cardHeader}>
-          <div className={styles.cardHeaderLeft}>
-            <h2 className={styles.cardTitle}>{copy.profile.cardTitle}</h2>
-          </div>
-        </div>
-        <div className={styles.cardBody}>
-          <div className={styles.placeholderText}>{copy.profile.unavailable}</div>
-        </div>
-      </div>
-    );
+    return [sentenceSlide('profile-none', copy.profile.unavailable)];
   }
+  if (!data.published) return [sentenceSlide('profile-none', copy.profile.unregistered)];
+  const meta = staleLabel(module);
+  return [
+    {
+      key: 'profile-pyramid',
+      title: copy.profile.pyramidTitle,
+      meta,
+      body: <Pyramid pyramid={data.age_pyramid} />,
+    },
+    {
+      key: 'profile-occupations',
+      title: copy.profile.occupationTitle,
+      meta,
+      body: <Occupations occupations={data.occupations} />,
+    },
+    {
+      key: 'profile-hamlets',
+      title: copy.profile.hamletTitle,
+      meta,
+      body: <Hamlets hamlets={data.hamlets} />,
+    },
+  ];
+}
 
-  if (!data.published) {
-    return (
-      <div className={styles.card} style={{ height: '100%' }}>
-        <div className={styles.cardHeader}>
-          <div className={styles.cardHeaderLeft}>
-            <h2 className={styles.cardTitle}>{copy.profile.cardTitle}</h2>
-          </div>
-        </div>
-        <div className={styles.cardBody}>
-          <div className={styles.placeholderText}>{copy.profile.unregistered}</div>
-        </div>
-      </div>
-    );
-  }
-
-  const { population, age_pyramid, occupations, hamlets } = data;
-  const maxOcc = Math.max(...occupations.top.map((o) => o.count), 1);
-  const maxPyramidCount = Math.max(
-    ...age_pyramid.buckets.flatMap((b) => [b.male ?? 0, b.female ?? 0]),
-    1,
-  );
-
+function Pyramid({ pyramid }: { readonly pyramid: SidPopulationPublished['age_pyramid'] }) {
+  const max = Math.max(...pyramid.buckets.flatMap((b) => [b.male ?? 0, b.female ?? 0]), 1);
+  const width = (count: number | null) => `${(((count ?? 0) / max) * 100).toFixed(1)}%`;
   return (
-    <div className={styles.card} style={{ height: '100%' }}>
-      <div className={styles.cardHeader}>
-        <div className={styles.cardHeaderLeft}>
-          <span className={styles.categoryBadge}>Profil Warga</span>
-        </div>
-      </div>
-
-      <div
-        className={styles.cardBody}
-        style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
-      >
-        <div className={styles.heroTopRow}>
-          <div>
-            <h3 className={styles.heroHeadline}>Struktur Demografi & Mata Pencaharian Warga</h3>
-            <p className={styles.heroSubtitle}>
-              Piramida kelompok umur, mata pencaharian pokok, dan sebaran warga per dusun di Desa
-              Cibenda.
-            </p>
-          </div>
-          <div className={styles.heroRightMeta}>
-            <div className={styles.heroMetaLabel}>Total Warga Terdata</div>
-            <div className={styles.heroMetaValue}>
-              {population.total.toLocaleString('id-ID')} Jiwa
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.profileGrid} style={{ flex: 1, minHeight: 0 }}>
-          <div
-            style={{
-              backgroundColor: 'var(--color-bg-surface-elevated)',
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '12px 14px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  color: 'var(--color-text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.04em',
-                  marginBottom: '10px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                }}
-              >
-                <span>{copy.profile.pyramidTitle}</span>
-                <span style={{ fontSize: '10px' }}>
-                  <span style={{ color: '#3b82f6' }}>Laki-laki</span> /{' '}
-                  <span style={{ color: '#ec4899' }}>Perempuan</span>
-                </span>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                {age_pyramid.buckets.slice(0, 7).map((b) => {
-                  const maleVal = b.male ?? 0;
-                  const femaleVal = b.female ?? 0;
-                  const maleWidth = Math.round((maleVal / maxPyramidCount) * 100);
-                  const femaleWidth = Math.round((femaleVal / maxPyramidCount) * 100);
-
-                  return (
-                    <div key={b.label} className={styles.pyramidRow}>
-                      <span className={styles.pyramidCountLabel}>
-                        {b.male !== null ? b.male.toString() : '-'}
-                      </span>
-                      <div className={styles.pyramidBarLeftContainer}>
-                        <div
-                          className={styles.pyramidBarLeft}
-                          style={{ width: `${Math.max(4, maleWidth).toString()}%` }}
-                        />
-                      </div>
-                      <span className={styles.pyramidAgeLabel}>{b.label}</span>
-                      <div className={styles.pyramidBarRightContainer}>
-                        <div
-                          className={styles.pyramidBarRight}
-                          style={{ width: `${Math.max(4, femaleWidth).toString()}%` }}
-                        />
-                      </div>
-                      <span className={styles.pyramidCountLabel}>
-                        {b.female !== null ? b.female.toString() : '-'}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          <div
-            style={{
-              backgroundColor: 'var(--color-bg-surface-elevated)',
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '12px 14px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  color: 'var(--color-text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.04em',
-                  marginBottom: '10px',
-                }}
-              >
-                {copy.profile.occupationTitle}
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {occupations.top.slice(0, 4).map((occ) => {
-                  const widthPct = Math.round((occ.count / maxOcc) * 100);
-                  return (
-                    <div
-                      key={occ.name}
-                      style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}
-                    >
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          fontSize: '11px',
-                        }}
-                      >
-                        <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>
-                          {occ.name}
-                        </span>
-                        <span
-                          style={{
-                            fontFamily: 'var(--font-mono)',
-                            fontWeight: 700,
-                            color: 'var(--color-text-accent)',
-                          }}
-                        >
-                          {occ.count.toLocaleString('id-ID')} jiwa
-                        </span>
-                      </div>
-                      <div className={styles.microProgressTrack}>
-                        <div
-                          className={styles.microProgressFill}
-                          style={{ width: `${Math.max(6, widthPct).toString()}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div style={{ marginTop: '10px' }}>
-              <div
-                style={{
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  color: 'var(--color-text-secondary)',
-                  textTransform: 'uppercase',
-                  marginBottom: '6px',
-                }}
-              >
-                Sebaran Wilayah Dusun
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
-                {hamlets.items.map((h) => (
-                  <div
-                    key={h.name}
-                    style={{
-                      backgroundColor: 'var(--color-bg-surface)',
-                      border: '1px solid var(--color-border)',
-                      borderRadius: 'var(--radius-sm)',
-                      padding: '6px 8px',
-                      textAlign: 'center',
-                    }}
-                  >
-                    <div style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}>
-                      Dusun {h.name}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        color: 'var(--color-text-primary)',
-                      }}
-                    >
-                      {h.count !== null ? `${h.count.toString()} jiwa` : copy.profile.suppressed}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div
-              style={{
-                marginTop: '10px',
-                paddingTop: '8px',
-                borderTop: '1px solid var(--color-border-subtle)',
-                fontSize: '10px',
-                color: 'var(--color-text-muted)',
-              }}
-            >
-              Data privasi SID: kelompok data di bawah ambang batas (&lt; 10) disamarkan secara
-              otomatis.
-            </div>
-          </div>
-        </div>
-      </div>
+    <div
+      style={{ display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)', gap: 8, height: '100%' }}
+    >
+      <ul className={styles.legend}>
+        <li>
+          <span className={cx(styles.swatch, styles.series1)} />
+          {copy.population.male}
+        </li>
+        <li>
+          <span className={cx(styles.swatch, styles.series2)} />
+          {copy.population.female}
+        </li>
+      </ul>
+      <ul className={styles.pyramid}>
+        {pyramid.buckets.map((bucket) => (
+          <li key={bucket.label} className={styles.pyramidRow}>
+            <span className={styles.countLeft}>{countText(bucket.male)}</span>
+            <span className={styles.pyramidLeft} aria-hidden="true">
+              <span className={styles.series1} style={{ width: width(bucket.male) }} />
+            </span>
+            <span className={styles.pyramidAge}>{bucket.label}</span>
+            <span className={styles.pyramidRight} aria-hidden="true">
+              <span className={styles.series2} style={{ width: width(bucket.female) }} />
+            </span>
+            <span>{countText(bucket.female)}</span>
+          </li>
+        ))}
+      </ul>
     </div>
+  );
+}
+
+function Occupations({
+  occupations,
+}: {
+  readonly occupations: SidPopulationPublished['occupations'];
+}) {
+  const max = Math.max(...occupations.top.map((o) => o.count), 1);
+  return (
+    <div>
+      <ul className={styles.rankList}>
+        {occupations.top.map((occupation) => (
+          <li key={occupation.name} className={styles.rankRow}>
+            <span className={styles.rankName}>{occupation.name}</span>
+            <span className={styles.rankValue}>{occupation.count.toLocaleString('id-ID')}</span>
+            <span className={styles.rankTrack} aria-hidden="true">
+              <span
+                className={styles.rankBar}
+                style={{ width: `${((occupation.count / max) * 100).toFixed(1)}%` }}
+              />
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className={styles.note}>
+        {copy.profile.otherSummary(
+          countText(occupations.others_count),
+          countText(occupations.non_working_count),
+          countText(occupations.unfilled_count),
+        )}
+      </p>
+    </div>
+  );
+}
+
+function Hamlets({ hamlets }: { readonly hamlets: SidPopulationPublished['hamlets'] }) {
+  return (
+    <ul className={styles.hamlets}>
+      {hamlets.items.map((hamlet) => (
+        <li key={hamlet.name} className={styles.hamlet}>
+          <span>{hamlet.name}</span>
+          <b className={styles.num}>{countText(hamlet.count)}</b>
+        </li>
+      ))}
+      {hamlets.unassigned_count !== 0 ? (
+        <li className={styles.hamlet}>
+          <span>{copy.profile.unassignedHamlet}</span>
+          <b className={styles.num}>{countText(hamlets.unassigned_count)}</b>
+        </li>
+      ) : null}
+    </ul>
   );
 }

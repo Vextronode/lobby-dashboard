@@ -1,222 +1,169 @@
 import type { ModuleEnvelope, SidServices } from '@lobby/contract';
-import styles from '../../design/cards.module.css';
+import { formatDayMonthId, formatMonthId } from '@lobby/core';
+import styles from '../../design/panels.module.css';
 import { copy } from '../../shared/copy/id';
+import { cx, staleLabel, type TopicSlide } from './slide';
+import { loadingSlide, sentenceSlide } from './SlideSentence';
 
-export interface LetterServicesCardProps {
-  readonly module: ModuleEnvelope<SidServices>;
-  readonly serverTimeOffsetMs?: number;
+type Letters = SidServices['letters'];
+
+/**
+ * Letter services topic (F08): slide 1 KPI + 12-week trend; slide 2 top types only when SID sends
+ * any (R-7, AC-F08-6). Stale keeps the data with a time label (F12 R-4).
+ */
+export function letterSlides(module: ModuleEnvelope<SidServices>): TopicSlide[] {
+  const { state, data } = module;
+  if (state === 'loading') return [loadingSlide('letters-loading')];
+  if (state === 'unavailable' || !data) {
+    return [sentenceSlide('letters-none', copy.letters.unavailable)];
+  }
+  const { letters } = data;
+  const meta = staleLabel(module);
+  const slides: TopicSlide[] = [
+    {
+      key: 'letters-kpi',
+      title: formatMonthId(letters.month),
+      meta,
+      body: <LettersKpiSlide letters={letters} />,
+    },
+  ];
+  if (letters.top_types.length > 0) {
+    slides.push({
+      key: 'letters-types',
+      title: copy.letters.topTypesTitle,
+      meta,
+      body: <TopTypes types={letters.top_types} />,
+    });
+  }
+  return slides;
 }
 
-export function LetterServicesCard({ module }: LetterServicesCardProps) {
-  const { state, data } = module;
-
-  if (state === 'loading') {
-    return (
-      <div className={styles.card} style={{ height: '100%' }}>
-        <div className={styles.cardHeader}>
-          <div className={styles.cardHeaderLeft}>
-            <h2 className={styles.cardTitle}>{copy.letters.cardTitle}</h2>
+function LettersKpiSlide({ letters }: { readonly letters: Letters }) {
+  const first = letters.weekly[0];
+  const last = letters.weekly[letters.weekly.length - 1];
+  return (
+    <div className={styles.letters}>
+      <dl className={styles.kpis}>
+        <div className={styles.kpi}>
+          <dt>{copy.letters.kpiSubmitted}</dt>
+          <dd>{letters.submitted.toLocaleString('id-ID')}</dd>
+        </div>
+        <div className={styles.kpi}>
+          <dt>{copy.letters.kpiCompleted}</dt>
+          <dd>{letters.completed.toLocaleString('id-ID')}</dd>
+        </div>
+        <div className={styles.kpi}>
+          <dt>{copy.letters.kpiInProcess}</dt>
+          <dd>{letters.in_process.toLocaleString('id-ID')}</dd>
+        </div>
+      </dl>
+      <figure className={styles.trend}>
+        <figcaption className={styles.trendHead}>
+          <span>{copy.letters.trendTitle}</span>
+          <ul className={styles.legend}>
+            <li>
+              <span className={cx(styles.swatch, styles.series1)} />
+              {copy.letters.legendSubmitted}
+            </li>
+            <li>
+              <span className={cx(styles.swatchLine, styles.series2)} />
+              {copy.letters.legendCompleted}
+            </li>
+          </ul>
+        </figcaption>
+        <TrendChart weekly={letters.weekly} />
+        {first && last ? (
+          <div className={styles.axis} aria-hidden="true">
+            <span>{formatDayMonthId(first.week_start)}</span>
+            <span>{formatDayMonthId(last.week_start)}</span>
           </div>
-        </div>
-        <div className={styles.cardBody}>
-          <div className={styles.placeholderText}>{copy.common.loading}</div>
-        </div>
-      </div>
-    );
-  }
+        ) : null}
+      </figure>
+    </div>
+  );
+}
 
-  if (state === 'unavailable' || !data) {
-    return (
-      <div className={styles.card} style={{ height: '100%' }}>
-        <div className={styles.cardHeader}>
-          <div className={styles.cardHeaderLeft}>
-            <h2 className={styles.cardTitle}>{copy.letters.cardTitle}</h2>
-          </div>
-        </div>
-        <div className={styles.cardBody}>
-          <div className={styles.placeholderText}>{copy.letters.unavailable}</div>
-        </div>
-      </div>
-    );
-  }
+const CHART_W = 420;
+const CHART_H = 150;
+const BAR_GAP = 2;
+const BAR_RADIUS = 4;
 
-  const { letters } = data;
-  const maxWeekly = Math.max(...letters.weekly.map((w) => Math.max(w.submitted, w.completed)), 1);
-  const topTypes = letters.top_types;
-  const maxTypeCount = Math.max(...topTypes.map((t) => t.count), 1);
+/** Rounded top, flat on the baseline. */
+function barPath(x: number, top: number, width: number, bottom: number): string {
+  const r = Math.min(BAR_RADIUS, bottom - top, width / 2);
+  const f = (n: number) => n.toFixed(1);
+  return [
+    `M${f(x)} ${f(bottom)}`,
+    `V${f(top + r)}`,
+    `Q${f(x)} ${f(top)} ${f(x + r)} ${f(top)}`,
+    `H${f(x + width - r)}`,
+    `Q${f(x + width)} ${f(top)} ${f(x + width)} ${f(top + r)}`,
+    `V${f(bottom)}Z`,
+  ].join('');
+}
+
+/** Bars = submitted, line = completed (F08 R-5). One scale for both: they count the same thing. */
+function TrendChart({ weekly }: { readonly weekly: Letters['weekly'] }) {
+  const max = Math.max(...weekly.map((w) => Math.max(w.submitted, w.completed)), 1);
+  const slot = CHART_W / weekly.length;
+  const y = (value: number) => CHART_H - (value / max) * (CHART_H - 8);
+  const points = weekly
+    .map((w, i) => `${(i * slot + slot / 2).toFixed(1)},${y(w.completed).toFixed(1)}`)
+    .join(' ');
+  const label = weekly
+    .map(
+      (w) =>
+        `${formatDayMonthId(w.week_start)}: ${w.submitted.toString()} diajukan, ${w.completed.toString()} selesai`,
+    )
+    .join('; ');
 
   return (
-    <div className={styles.card} style={{ height: '100%' }}>
-      <div className={styles.cardHeader}>
-        <div className={styles.cardHeaderLeft}>
-          <span className={styles.categoryBadge}>Layanan Administrasi</span>
-        </div>
-        <span className={styles.cardHeaderMeta}>Bulan Berjalan: {letters.month}</span>
-      </div>
+    <svg
+      className={styles.chart}
+      viewBox={`0 0 ${CHART_W.toString()} ${CHART_H.toString()}`}
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={`${copy.letters.trendTitle}. ${label}`}
+    >
+      <line x1="0" x2={CHART_W} y1={CHART_H - 0.5} y2={CHART_H - 0.5} stroke="var(--line)" />
+      {weekly.map((w, i) =>
+        w.submitted > 0 ? (
+          <path
+            key={w.week_start}
+            d={barPath(i * slot + BAR_GAP / 2, y(w.submitted), slot - BAR_GAP, CHART_H)}
+            fill="var(--series-1)"
+          />
+        ) : null,
+      )}
+      <polyline
+        points={points}
+        fill="none"
+        stroke="var(--series-2)"
+        strokeWidth="3"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
 
-      <div
-        className={styles.cardBody}
-        style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
-      >
-        <div className={styles.heroTopRow}>
-          <div>
-            <h3 className={styles.heroHeadline}>Pelayanan Surat Administrasi Warga</h3>
-            <p className={styles.heroSubtitle}>
-              Kinerja permohonan surat masuk dan status penyelesaian berkas di Kantor Desa Cibenda.
-            </p>
-          </div>
-          <div className={styles.heroRightMeta}>
-            <div className={styles.heroMetaLabel}>Total Permohonan</div>
-            <div className={styles.heroMetaValue}>{letters.submitted} Surat</div>
-          </div>
-        </div>
-
-        <div className={styles.bentoGrid3} style={{ marginBottom: '10px' }}>
-          <div className={styles.metricBox}>
-            <div className={styles.metricBoxLabel}>{copy.letters.kpiSubmitted}</div>
-            <div className={styles.metricBoxValue}>{letters.submitted}</div>
-            <div style={{ fontSize: '10px', color: '#059669', fontWeight: 700, marginTop: '2px' }}>
-              Bulan Berjalan
-            </div>
-          </div>
-          <div className={styles.metricBox}>
-            <div className={styles.metricBoxLabel}>{copy.letters.kpiCompleted}</div>
-            <div className={styles.metricBoxValue}>{letters.completed}</div>
-            <div
-              style={{ fontSize: '10px', color: 'var(--color-text-secondary)', marginTop: '2px' }}
-            >
-              Tingkat Selesai:{' '}
-              {Math.round((letters.completed / Math.max(letters.submitted, 1)) * 100)}%
-            </div>
-          </div>
-          <div className={styles.metricBox}>
-            <div className={styles.metricBoxLabel}>{copy.letters.kpiInProcess}</div>
-            <div className={styles.metricBoxValue}>{letters.in_process}</div>
-            <div
-              style={{
-                fontSize: '10px',
-                color: 'var(--color-text-accent)',
-                fontWeight: 700,
-                marginTop: '2px',
-              }}
-            >
-              Dalam Proses Verifikasi
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.splitLayout2Col}>
-          <div className={styles.chartContainer}>
-            <div className={styles.chartHeader}>
-              <span className={styles.chartTitle}>{copy.letters.trendTitle}</span>
-            </div>
-            <div className={styles.barsTrack} style={{ height: '220px' }}>
-              {letters.weekly.map((w, idx) => {
-                const isLatestWeek = idx === letters.weekly.length - 1;
-                const heightPct = Math.round((w.completed / maxWeekly) * 100);
-                const barClasses = [styles.barFill, isLatestWeek ? styles.barFillActive : '']
-                  .filter(Boolean)
-                  .join(' ');
-                const labelClasses = [
-                  styles.barColLabel,
-                  isLatestWeek ? styles.barColLabelActive : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ');
-
-                const weekLabel = `M${(idx + 1).toString()}`;
-
-                return (
-                  <div key={w.week_start || idx.toString()} className={styles.barCol}>
-                    <span
-                      style={{
-                        fontSize: '9px',
-                        fontFamily: 'var(--font-mono)',
-                        color: 'var(--color-text-muted)',
-                      }}
-                    >
-                      {w.completed.toString()}
-                    </span>
-                    <div
-                      className={barClasses}
-                      style={{ height: `${Math.max(8, heightPct).toString()}%` }}
-                      title={`${w.week_start}: ${w.completed.toString()} selesai`}
-                    />
-                    <span className={labelClasses}>{weekLabel}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {topTypes.length > 0 && (
-            <div
-              style={{
-                backgroundColor: 'var(--color-bg-surface-elevated)',
-                border: '1px solid var(--color-border)',
-                borderRadius: 'var(--radius-md)',
-                padding: '12px 14px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-              }}
-            >
-              <div
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  color: 'var(--color-text-secondary)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.04em',
-                  marginBottom: '8px',
-                }}
-              >
-                {copy.letters.topTypesTitle}
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {topTypes.slice(0, 5).map((type) => {
-                  const barPct = Math.round((type.count / maxTypeCount) * 100);
-
-                  return (
-                    <div
-                      key={type.code}
-                      style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}
-                    >
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          fontSize: '11px',
-                        }}
-                      >
-                        <span style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>
-                          {type.name}
-                        </span>
-                        <span
-                          style={{
-                            fontFamily: 'var(--font-mono)',
-                            fontWeight: 700,
-                            color: 'var(--color-text-accent)',
-                          }}
-                        >
-                          {type.count.toString()}
-                        </span>
-                      </div>
-                      <div className={styles.microProgressTrack}>
-                        <div
-                          className={styles.microProgressFill}
-                          style={{ width: `${Math.max(6, barPct).toString()}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+function TopTypes({ types }: { readonly types: Letters['top_types'] }) {
+  const max = Math.max(...types.map((t) => t.count), 1);
+  return (
+    <ul className={styles.rankList}>
+      {types.map((type) => (
+        <li key={type.code} className={styles.rankRow}>
+          <span className={styles.rankName}>{type.name}</span>
+          <span className={styles.rankValue}>{type.count.toLocaleString('id-ID')}</span>
+          <span className={styles.rankTrack} aria-hidden="true">
+            <span
+              className={styles.rankBar}
+              style={{ width: `${((type.count / max) * 100).toFixed(1)}%` }}
+            />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { daysBetween, formatWibTime, wibClock, wibDateString, wibMinutesOfDay } from '../src/time';
+import {
+  daysBetween,
+  formatDayMonthId,
+  formatMonthId,
+  formatWibTime,
+  wibClock,
+  wibDateString,
+  wibMinutesOfDay,
+} from '../src/time';
 
 describe('WIB time helpers', () => {
   it.each([
@@ -35,5 +43,19 @@ describe('WIB time helpers', () => {
   ])('wibClock(%s) → weekday %i, minute of day %i', (instant, weekday, minutes) => {
     expect(wibClock(new Date(instant)).weekday).toBe(weekday);
     expect(wibMinutesOfDay(new Date(instant))).toBe(minutes);
+  });
+
+  it.each([
+    ['2026-11', 'Nov 2026'],
+    ['2027-01', 'Jan 2027'],
+  ])('formatMonthId(%s) = %s', (month, text) => {
+    expect(formatMonthId(month)).toBe(text);
+  });
+
+  it.each([
+    ['2026-10-06', '6 Okt'],
+    ['2026-12-28', '28 Des'],
+  ])('formatDayMonthId(%s) = %s', (date, text) => {
+    expect(formatDayMonthId(date)).toBe(text);
   });
 });
