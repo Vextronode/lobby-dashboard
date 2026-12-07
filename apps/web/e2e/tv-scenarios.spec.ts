@@ -1,5 +1,5 @@
 import type { ContentResponse, StatusResponse } from '@lobby/contract';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const mockStatusResponse: StatusResponse = {
   server_time: '2026-11-24T08:00:00.000Z',
@@ -541,5 +541,112 @@ test.describe('TV Kiosk Scenarios (LOBBY-03)', () => {
     // Error boundary fallback should be visible
     await expect(page.getByText('Layar sedang dipulihkan')).toBeVisible();
     await expect(page.getByText('Sistem sedang memulihkan koneksi data')).toBeVisible();
+  });
+});
+
+test.describe('TV cards show only upstream data (no fabricated claims)', () => {
+  const routeLobby = async (page: Page, status: StatusResponse, content: ContentResponse) => {
+    await page.route('**/api/lobby/status*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(status),
+      });
+    });
+    await page.route('**/api/lobby/content*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(content),
+      });
+    });
+  };
+
+  const statusAt = (level: 'YELLOW' | 'ORANGE' | 'UNKNOWN'): StatusResponse => ({
+    ...mockStatusResponse,
+    status: {
+      ...mockStatusResponse.status,
+      display: {
+        ...mockStatusResponse.status.display,
+        level,
+        source_level: level,
+        reason: 'Peringatan dalam pemantauan.',
+      },
+    },
+  });
+
+  const { quake_pangandaran, quake_list, sid_services } = mockContentResponse.modules;
+
+  for (const level of ['YELLOW', 'ORANGE', 'UNKNOWN'] as const) {
+    test(`F01: level ${level} never shows "Aman" in any card`, async ({ page }) => {
+      const content: ContentResponse = {
+        ...mockContentResponse,
+        modules: {
+          ...mockContentResponse.modules,
+          quake_pangandaran: quake_pangandaran.data
+            ? { ...quake_pangandaran, data: { ...quake_pangandaran.data, potential: '' } }
+            : quake_pangandaran,
+        },
+      };
+      await routeLobby(page, statusAt(level), content);
+      await page.goto('/tv');
+
+      const cards = page.locator('main');
+      await expect(page.getByRole('heading', { name: 'Kesiapsiagaan' })).toBeVisible();
+      await expect(cards).not.toContainText(/\baman\b/i);
+    });
+  }
+
+  test('F05/F06: tsunami label follows SIGAP `potential`', async ({ page }) => {
+    const potential = 'Berpotensi tsunami';
+    const content: ContentResponse = {
+      ...mockContentResponse,
+      modules: {
+        ...mockContentResponse.modules,
+        quake_pangandaran: quake_pangandaran.data
+          ? { ...quake_pangandaran, data: { ...quake_pangandaran.data, potential } }
+          : quake_pangandaran,
+        quake_list: quake_list.data
+          ? {
+              ...quake_list,
+              data: {
+                ...quake_list.data,
+                items: quake_list.data.items.map((item) => ({ ...item, potential })),
+              },
+            }
+          : quake_list,
+      },
+    };
+    await routeLobby(page, mockStatusResponse, content);
+    await page.goto('/tv');
+
+    const cards = page.locator('main');
+    await expect(cards.getByText(potential).first()).toBeAttached();
+    await expect(cards).not.toContainText(/tidak berpotensi/i);
+  });
+
+  test('AC-F08-6: empty top_types hides the letter types section', async ({ page }) => {
+    const content: ContentResponse = {
+      ...mockContentResponse,
+      modules: {
+        ...mockContentResponse.modules,
+        sid_services: sid_services.data
+          ? {
+              ...sid_services,
+              data: {
+                ...sid_services.data,
+                letters: { ...sid_services.data.letters, top_types: [] },
+              },
+            }
+          : sid_services,
+      },
+    };
+    await routeLobby(page, mockStatusResponse, content);
+    await page.goto('/tv');
+
+    const cards = page.locator('main');
+    await expect(cards.getByText('Pelayanan Surat Administrasi Warga')).toBeAttached();
+    await expect(cards).not.toContainText('Jenis Surat Terbanyak');
+    await expect(cards).not.toContainText('Surat Keterangan');
   });
 });

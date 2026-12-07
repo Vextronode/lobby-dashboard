@@ -116,13 +116,6 @@ export function CiMartCard({ module }: CiMartCardProps) {
               </div>
             </div>
           </div>
-
-          <div className={styles.advisoryBanner}>
-            <span>Dikelola oleh Badan Usaha Milik Desa (BUMDes) Cibenda Sejahtera.</span>
-            <span style={{ fontWeight: 700, color: 'var(--color-text-accent)' }}>
-              Pendaftaran Gratis di Kantor Desa
-            </span>
-          </div>
         </div>
       </div>
     );
@@ -247,13 +240,7 @@ export function CiMartCard({ module }: CiMartCardProps) {
         </div>
 
         <div className={styles.advisoryBanner} style={{ marginTop: '10px' }}>
-          <span>
-            Punya produk usaha olahan atau kerajinan? Daftarkan produk Anda ke etalase digital
-            CiMart desa.
-          </span>
-          <span style={{ fontWeight: 700, color: 'var(--color-text-accent)' }}>
-            Hubungi Seksi Perekonomian Desa
-          </span>
+          <span>{copy.cimart.phase1CtaText}</span>
         </div>
       </div>
     </div>

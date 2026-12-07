@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { loadConfig, parseConfig, parseEnv } from '../src/config/load-config';
+import { loadConfig, parseConfig, parseEnv, resolveConfig } from '../src/config/load-config';
 
 const CONFIG_PATH = fileURLToPath(new URL('../../../config/lobby.config.json', import.meta.url));
 
@@ -132,6 +132,20 @@ describe('config validation', () => {
       },
     ],
     [
+      'a domain in the config file (domains come from the env)',
+      'public_url',
+      (c: Record<string, unknown>) => {
+        c.public_url = 'https://lobby.example.id/';
+      },
+    ],
+    [
+      'an app link URL in the config file',
+      'url',
+      (c: Record<string, unknown>) => {
+        record((c.app_links as unknown[])[0]).url = 'https://sigap.example.id/';
+      },
+    ],
+    [
       'quake list limit above SIGAP maximum',
       'modules.quake_list.limit',
       (c: Record<string, unknown>) => {
@@ -160,6 +174,7 @@ describe('environment validation', () => {
     SIGAP_BASE_URL: 'http://localhost:8090/sigap',
     SID_BASE_URL: 'http://localhost:8090/sid',
     CIMART_BASE_URL: 'http://localhost:8090/cimart',
+    LOBBY_PUBLIC_URL: 'http://localhost:5173/',
   };
 
   it('applies defaults', () => {
@@ -178,5 +193,24 @@ describe('environment validation', () => {
     const result = parseEnv({ ...validEnv, SIGAP_BASE_URL: 'secret-internal-host', PORT: 'abc' });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.message).not.toContain('secret-internal-host');
+  });
+});
+
+describe('resolveConfig', () => {
+  it('takes the QR target and each app link URL from the env', () => {
+    const file = loadConfig(CONFIG_PATH);
+    if (!file.ok) throw new Error(file.message);
+    const config = resolveConfig(file.value, {
+      SIGAP_BASE_URL: 'https://sigap.a.test',
+      SID_BASE_URL: 'https://sid.a.test',
+      CIMART_BASE_URL: 'https://cimart.a.test',
+      LOBBY_PUBLIC_URL: 'https://lobby.a.test/',
+    });
+    expect(config.public_url).toBe('https://lobby.a.test/');
+    expect(config.app_links.map(({ id, url }) => [id, url])).toEqual([
+      ['sigap', 'https://sigap.a.test'],
+      ['sid', 'https://sid.a.test'],
+      ['cimart', 'https://cimart.a.test'],
+    ]);
   });
 });
