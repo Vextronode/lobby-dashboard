@@ -16,8 +16,6 @@ function formatRupiah(amount: number): string {
 
 export function MobileCiMart({ cimartModule }: MobileCiMartProps) {
   const { state, data } = cimartModule;
-  const phase = data?.phase ?? 0;
-  const products = data?.featured_products ?? [];
 
   return (
     <section className={styles.card}>
@@ -26,7 +24,12 @@ export function MobileCiMart({ cimartModule }: MobileCiMartProps) {
         <span className={styles.cardSubtitle}>Pasar Online Desa</span>
       </div>
 
-      {phase === 0 || state !== 'ok' || products.length === 0 ? (
+      {state === 'loading' ? (
+        <p className={styles.cardSubtitle}>{copy.common.loading}</p>
+      ) : state === 'unavailable' || !data ? (
+        // F09 R-7: the store may already be running, so never "Segera hadir" here.
+        <p className={styles.cardSubtitle}>{copy.cimart.unavailable}</p>
+      ) : data.phase === 0 ? (
         <div className={styles.phase0Box}>
           <h3 className={styles.phase0Headline}>{copy.cimart.phase0Title}</h3>
           <p className={styles.phase0Text}>{copy.cimart.phase0Description}</p>
@@ -39,7 +42,7 @@ export function MobileCiMart({ cimartModule }: MobileCiMartProps) {
         </div>
       ) : (
         <div className={styles.productStrip}>
-          {products.map((product) => (
+          {data.featured_products.map((product) => (
             <a
               key={product.id}
               href={product.url}
