@@ -2,7 +2,7 @@ import { serve } from '@hono/node-server';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import type { Context } from 'hono';
 import { createAggregator } from './aggregator';
-import { loadConfig, parseEnv } from './config/load-config';
+import { loadConfig, parseEnv, resolveConfig } from './config/load-config';
 import { createLogger } from './observability/logger';
 
 const EXIT_INVALID_STARTUP = 1;
@@ -33,7 +33,7 @@ async function main(): Promise<void> {
   const logger = createLogger();
   const aggregator = await createAggregator({
     env: env.value,
-    config: config.value,
+    config: resolveConfig(config.value, env.value),
     fetchImpl: (input, init) => fetch(input, init),
     now: () => new Date(),
     logger,

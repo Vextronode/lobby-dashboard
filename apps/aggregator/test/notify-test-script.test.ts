@@ -6,6 +6,7 @@ const BASE_VALID_ENV = {
   SIGAP_BASE_URL: 'http://localhost:8090/sigap',
   SID_BASE_URL: 'http://localhost:8090/sid',
   CIMART_BASE_URL: 'http://localhost:8090/cimart',
+  LOBBY_PUBLIC_URL: 'http://localhost:5173/',
 };
 
 describe('runTestNotify (AC-F14-4)', () => {

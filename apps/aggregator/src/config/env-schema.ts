@@ -7,11 +7,16 @@ const emptyAsUnset = (value: unknown) => (value === '' ? undefined : value);
 
 const optionalStringSchema = z.preprocess(emptyAsUnset, z.string().min(1).optional());
 
-/** Process environment. Secrets and upstream URLs live only here (FR-8, guidelines §2.6). */
+/**
+ * Process environment. Secrets and all domains live only here (FR-8, guidelines §2.6). Each
+ * `*_BASE_URL` is both the API origin and the "Aplikasi Desa" link shown to residents.
+ */
 export const envSchema = z.object({
   SIGAP_BASE_URL: z.url(),
   SID_BASE_URL: z.url(),
   CIMART_BASE_URL: z.url(),
+  /** Mobile page URL encoded in the TV QR code (F11 R-1). */
+  LOBBY_PUBLIC_URL: z.url(),
   /** Without a token notifications are disabled; nothing else is affected (F14 R-8). */
   TELEGRAM_BOT_TOKEN: optionalStringSchema,
   TELEGRAM_CHAT_TECH: optionalStringSchema,
