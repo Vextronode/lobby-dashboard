@@ -73,9 +73,6 @@ export function PopulationCard({ module }: PopulationCardProps) {
         <div className={styles.cardHeaderLeft}>
           <h2 className={styles.cardTitle}>{copy.population.cardTitle}</h2>
         </div>
-        <div className={styles.badgeSuccess}>
-          <span>Data Terverifikasi</span>
-        </div>
       </div>
 
       <div
