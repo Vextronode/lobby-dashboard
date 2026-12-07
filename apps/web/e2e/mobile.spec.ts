@@ -1,5 +1,5 @@
 import type { ContentResponse, StatusResponse } from '@lobby/contract';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const mockStatusGreen: StatusResponse = {
   server_time: '2026-11-24T08:00:00.000Z',
@@ -370,5 +370,52 @@ test.describe('Mobile Portal Warga LOBBY-04 (Route /)', () => {
     await refreshBtn.click();
 
     await expect.poll(() => statusFetchCount).toBeGreaterThan(initialCount);
+  });
+});
+
+test.describe('Mobile CiMart card states (F09 R-4, R-5, R-7)', () => {
+  const cimartAs = (cimart: ContentResponse['modules']['cimart']): ContentResponse => ({
+    ...mockContent,
+    modules: { ...mockContent.modules, cimart },
+  });
+
+  const open = async (page: Page, content: ContentResponse) => {
+    await page.route('/api/lobby/status*', async (route) => {
+      await route.fulfill({ json: mockStatusGreen });
+    });
+    await page.route('/api/lobby/content', async (route) => {
+      await route.fulfill({ json: content });
+    });
+    await page.goto('/');
+    return page.locator('section').filter({ hasText: 'Etalase CiMart' });
+  };
+
+  const okModule = mockContent.modules.cimart;
+
+  test('unavailable shows the general CiMart line, never "Segera hadir"', async ({ page }) => {
+    const card = await open(
+      page,
+      cimartAs({ state: 'unavailable', fetched_at: null, age_s: null, data: null }),
+    );
+    await expect(card).toContainText('Belanja produk warga Cibenda di CiMart');
+    await expect(card).not.toContainText(/segera hadir/i);
+  });
+
+  test('stale phase 1 keeps showing products', async ({ page }) => {
+    const card = await open(page, cimartAs({ ...okModule, state: 'stale', age_s: 3_600 }));
+    await expect(card).toContainText('Gula Kelapa Asli Pangandaran');
+    await expect(card).not.toContainText(/segera hadir/i);
+  });
+
+  test('phase 0 still shows "CiMart Segera Hadir"', async ({ page }) => {
+    const card = await open(
+      page,
+      cimartAs(
+        okModule.data
+          ? { ...okModule, data: { ...okModule.data, phase: 0, featured_products: [] } }
+          : okModule,
+      ),
+    );
+    await expect(card).toContainText('CiMart Segera Hadir');
   });
 });
