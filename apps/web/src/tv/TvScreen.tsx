@@ -2,6 +2,7 @@ import type { ContentResponse, StatusResponse } from '@lobby/contract';
 import { BEAT_INTERVAL_MS, wibClock } from '@lobby/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchLobbyContent, fetchLobbyStatus } from '../shared/api/lobby-api';
+import { copy } from '../shared/copy/id';
 import { usePoll } from '../shared/hooks/usePoll';
 import { TvErrorBoundary } from './recovery/TvErrorBoundary';
 import { AwasScreen } from './screen/AwasScreen';
@@ -176,7 +177,7 @@ export function TvScreen() {
           display: {
             ...activeStatus.status.display,
             level: 'UNKNOWN',
-            reason: 'Data tidak terkini',
+            reason: copy.status.unknown,
             stale_hold: false,
           },
         },
@@ -188,15 +189,16 @@ export function TvScreen() {
     return (
       <TvErrorBoundary>
         <div
+          data-theme="dark"
           style={{
             width: '1280px',
             height: '720px',
-            backgroundColor: 'var(--color-bg-canvas)',
-            color: 'var(--color-text-primary)',
+            backgroundColor: 'var(--canvas)',
+            color: 'var(--ink-1)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontFamily: 'sans-serif',
+            fontFamily: 'var(--font-sans)',
           }}
         >
           <h1>Papan Informasi Publik Desa Cibenda</h1>

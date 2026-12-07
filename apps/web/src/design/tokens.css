@@ -56,10 +56,6 @@ body {
   --color-status-orange-bg: #fff7ed;
   --color-status-orange-border: #fed7aa;
 
-  --color-status-red: #b91c1c;
-  --color-status-red-bg: #fef2f2;
-  --color-status-red-border: #fecaca;
-
   --color-status-unknown: #475569;
   --color-status-unknown-bg: #f8fafc;
   --color-status-unknown-border: #cbd5e1;
@@ -71,7 +67,6 @@ body {
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Elevation Shadows */
-  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
 
   /* Radius */
@@ -132,6 +127,7 @@ body {
   --tv-fs-meta: 16px;
   --tv-fs-body: 20px;
   --tv-fs-lead: 25px;
+  --tv-fs-title: 31px;
   --tv-fs-clock: 39px;
   --tv-fs-num: 49px;
   --tv-fs-hero: 61px;

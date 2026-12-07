@@ -46,7 +46,7 @@ Warna status mengisi blok. Teks di atasnya selalu `#0e1a22`, dan setiap status p
 | Waspada | `#f2b83a` | 9.8:1 | segitiga ! |
 | Siaga | `#ef8a52` | 7.1:1 | belah ketupat ! |
 | Awas | `#e5575a` | 4.9:1 | segi delapan ! |
-| Tidak diketahui | `#8a9aa4` | 6.1:1 | lingkaran ? |
+| Data tidak terkini | `#8a9aa4` | 6.1:1 | lingkaran ? |
 
 Dua warna seri data (rasio laki-laki/perempuan): `#4f8fe0` dan `#d0789f`. Pasangan ini lolos validator dataviz di kedua tema:
 - Buta warna: ΔE 9.9.
@@ -92,7 +92,7 @@ Jarak: 4, 8, 12, 16, 24, 32, 48. Sudut: 4 (QR, label), 8 (blok dalam), 12 (kartu
 ```
 16 | header 56: nama desa + kecamatan ............ jam 17.09 WIB, tanggal
 12 | kiri 733                         | kanan 503
-   | status 150: [blok 250][pesan]    | Penduduk Desa 260 (statis)
+   | status 150: [blok 264][pesan]    | Penduduk Desa 260 (statis)
 12 | panel topik 370:                 | Gempa Pangandaran 260 (statis)
    |   baris 5 topik (penanda aksen)  |
    |   isi slide                      |
@@ -132,7 +132,7 @@ Angka titik putus final dicek saat implementasi dengan menyempitkan viewport.
 |---|---|---|
 | Status ok | Blok warna + ikon + kata; pesan; "Sinkronisasi HH.MM WIB" | Blok warna penuh lebar + pesan |
 | Status stale | Blok tetap, meta berganti ke `staleNotice` | sama |
-| Status tidak dikenal / tidak tersedia | Blok abu-abu, ikon ?, "Tidak diketahui"; pesan "Status tidak dapat dipastikan". **Tidak pernah hijau** (F01) | sama |
+| Status tidak dikenal / tidak tersedia | Blok abu-abu, ikon ?, "Data tidak terkini" (F01, AC-F01-1); pesan "Status tidak dapat dipastikan". **Tidak pernah hijau** (F01) | sama |
 | Modul stale | Label "per HH.MM" di pojok judul kartu (F12) | sama |
 | Modul unavailable | Judul tetap; satu kalimat dari copy `unavailable`; tanpa angka | sama |
 | Loading | Teks "Memuat…" di posisi isi, tanpa skeleton | sama |
@@ -142,7 +142,7 @@ Angka titik putus final dicek saat implementasi dengan menyempitkan viewport.
 
 Teks baru atau berubah di mockup. Belum diubah di kode.
 
-1. Kata blok status saat tidak dikenal: **"Tidak diketahui"**. Pesan di sebelahnya tetap `status.unknown`.
+1. ~~Kata blok status saat tidak dikenal: "Tidak diketahui".~~ Tidak dipakai: spec F01 (tabel state, AC-F01-1) mewajibkan "Data tidak terkini", dan spec lebih tinggi dari desain. Pesan di sebelahnya tetap `status.unknown`.
 2. Deskripsi Portal Aplikasi diganti agar tidak mengklaim hal yang belum pasti:
    - SIGAP sekarang: "…Pesisir BMKG". SIGAP adalah aplikasi desa, bukan milik BMKG.
    - Kata "terintegrasi" dibuang.
