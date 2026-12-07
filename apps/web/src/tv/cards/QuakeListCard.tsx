@@ -84,12 +84,6 @@ export function QuakeListCard({ module }: QuakeListCardProps) {
               Daftar getaran dan gempa tektonik terkini di wilayah Jawa Barat dan sekitarnya.
             </p>
           </div>
-          <div className={styles.heroRightMeta}>
-            <div className={styles.heroMetaLabel}>Status Pemantauan</div>
-            <div className={styles.heroMetaValue} style={{ fontSize: '20px', color: '#059669' }}>
-              Aktif 24 Jam
-            </div>
-          </div>
         </div>
 
         {latestQuake && (
@@ -149,56 +143,14 @@ export function QuakeListCard({ module }: QuakeListCardProps) {
               >
                 M {latestQuake.magnitude.toFixed(1)}
               </div>
-              <div className={styles.badgeSuccess} style={{ marginTop: '6px' }}>
-                <span>Tidak Berpotensi Tsunami</span>
-              </div>
+              {latestQuake.potential ? (
+                <div className={styles.categoryBadge} style={{ marginTop: '6px' }}>
+                  <span>{latestQuake.potential}</span>
+                </div>
+              ) : null}
             </div>
           </div>
         )}
-
-        <div className={styles.bentoGrid3} style={{ marginBottom: '8px' }}>
-          <div className={styles.metricBox}>
-            <div className={styles.metricBoxLabel}>Status Pesisir Cibenda</div>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: '#059669', marginTop: '2px' }}>
-              Kondusif & Aman
-            </div>
-            <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-              Nihil ancaman gelombang laut
-            </div>
-          </div>
-          <div className={styles.metricBox}>
-            <div className={styles.metricBoxLabel}>Aktivitas Seismik Jabar</div>
-            <div
-              style={{
-                fontSize: '14px',
-                fontWeight: 700,
-                color: 'var(--color-text-primary)',
-                marginTop: '2px',
-              }}
-            >
-              2 Gempa Terdeteksi
-            </div>
-            <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-              Tasikmalaya & Garut
-            </div>
-          </div>
-          <div className={styles.metricBox}>
-            <div className={styles.metricBoxLabel}>Sensor Pemantauan</div>
-            <div
-              style={{
-                fontSize: '14px',
-                fontWeight: 700,
-                color: 'var(--color-text-accent)',
-                marginTop: '2px',
-              }}
-            >
-              BMKG Terhubung
-            </div>
-            <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-              Sinkronisasi data otomatis
-            </div>
-          </div>
-        </div>
 
         <div
           style={{
@@ -330,16 +282,6 @@ export function QuakeListCard({ module }: QuakeListCardProps) {
               })}
             </tbody>
           </table>
-        </div>
-
-        <div className={styles.advisoryBanner} style={{ marginTop: '8px' }}>
-          <span>
-            Bila merasakan gempa bumi kuat: Lindungi kepala dan evakuasi ke titik kumpul terbuka di
-            Lapang Karanganyar.
-          </span>
-          <span style={{ fontWeight: 700, color: 'var(--color-text-accent)' }}>
-            Posko Darurat BPBD: 112
-          </span>
         </div>
       </div>
     </div>

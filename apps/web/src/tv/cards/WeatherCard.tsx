@@ -64,10 +64,6 @@ export function WeatherCard({ module }: WeatherCardProps) {
               Informasi suhu maksimum, kondisi atmosfer, dan peluang presipitasi hujan harian.
             </p>
           </div>
-          <div className={styles.heroRightMeta}>
-            <div className={styles.heroMetaLabel}>Stasiun BMKG</div>
-            <div className={styles.heroMetaValue}>Pangandaran</div>
-          </div>
         </div>
 
         <div className={styles.weatherGrid} style={{ flex: 1, minHeight: 0 }}>
@@ -147,65 +143,10 @@ export function WeatherCard({ module }: WeatherCardProps) {
                       />
                     </div>
                   </div>
-
-                  <div className={styles.weatherMetricItem}>
-                    <div style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}>
-                      Kecepatan Angin & Gelombang
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        color: 'var(--color-text-primary)',
-                      }}
-                    >
-                      12 - 18 km/jam · Pesisir Tenang
-                    </div>
-                  </div>
-
-                  <div className={styles.weatherMetricItem}>
-                    <div style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}>
-                      Kelembapan Udara & Indeks UV
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        color: 'var(--color-text-primary)',
-                      }}
-                    >
-                      75% - 85% · Indeks UV Sedang
-                    </div>
-                  </div>
-
-                  <div className={styles.weatherMetricItem}>
-                    <div style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}>
-                      Status Keselamatan Melaut
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        color: '#059669',
-                      }}
-                    >
-                      Aman untuk Aktivitas Pantai & Nelayan
-                    </div>
-                  </div>
                 </div>
               </div>
             );
           })}
-        </div>
-
-        <div className={styles.advisoryBanner} style={{ marginTop: '10px' }}>
-          <span>
-            Peringatan Dini Cuaca Maritim BMKG: Kondisi perairan Pangandaran aman untuk kegiatan
-            pesisir.
-          </span>
-          <span style={{ fontWeight: 700, color: 'var(--color-text-accent)' }}>
-            Layanan Darurat: Posko Desa Siaga 24 Jam
-          </span>
         </div>
       </div>
     </div>
