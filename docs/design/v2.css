@@ -1,0 +1,200 @@
+/* ---------- Token ---------- */
+:root {
+  --font: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+
+  /* Gelap: TV */
+  --d-canvas: #0e1a22; --d-surface: #15252f; --d-surface-2: #1c303c; --d-line: #2a4250;
+  --d-ink-1: #edf2f4;  --d-ink-2: #a9b8c0;   --d-ink-3: #8fa3ae;     --d-brand: #f47b20;
+
+  /* Terang: mobile & desktop */
+  --l-canvas: #eef3f4; --l-surface: #ffffff; --l-surface-2: #f4f8f9; --l-line: #d3dee2;
+  --l-ink-1: #10212a;  --l-ink-2: #3f525c;   --l-ink-3: #566a74;     --l-brand: #a8481a;
+
+  /* Status: isi blok, teks di atasnya selalu --on-status */
+  --st-good: #2fb85a; --st-warning: #f2b83a; --st-serious: #ef8a52; --st-critical: #e5575a; --st-unknown: #8a9aa4;
+  --on-status: #0e1a22;
+
+  /* Seri data (2 seri, lolos validator di kedua mode) */
+  --series-1: #4f8fe0; --series-2: #d0789f;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --r-sm: 4px; --r-md: 8px; --r-lg: 12px;
+}
+.theme-dark  { --canvas: var(--d-canvas); --surface: var(--d-surface); --surface-2: var(--d-surface-2); --line: var(--d-line);
+               --ink-1: var(--d-ink-1); --ink-2: var(--d-ink-2); --ink-3: var(--d-ink-3);
+               --accent: var(--d-ink-1); --brand: var(--d-brand); }
+.theme-light { --canvas: var(--l-canvas); --surface: var(--l-surface); --surface-2: var(--l-surface-2); --line: var(--l-line);
+               --ink-1: var(--l-ink-1); --ink-2: var(--l-ink-2); --ink-3: var(--l-ink-3);
+               --accent: var(--l-ink-1); --brand: var(--l-brand); }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: #d9e0e3; color: #10212a; font-family: var(--font); }
+.num { font-variant-numeric: tabular-nums; }
+.sheet { max-width: 1340px; margin: 0 auto; padding: 32px 30px 64px; }
+.sheet > h1 { font-size: 33px; margin: 0 0 8px; }
+.sheet > p { max-width: 70ch; line-height: 1.5; margin: 0 0 12px; color: #3f525c; }
+.sec { margin-top: 48px; }
+.sec > h2 { font-size: 23px; margin: 0 0 4px; }
+.sec > p { max-width: 75ch; line-height: 1.5; margin: 0 0 16px; color: #3f525c; }
+
+/* ---------- Lembar: palet ---------- */
+.pal { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pal-col { padding: 16px; border-radius: var(--r-lg); background: var(--canvas); color: var(--ink-1); }
+.pal-col h3 { margin: 0 0 12px; font-size: 19px; }
+.sw-row { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.sw { width: 40px; height: 28px; border-radius: var(--r-sm); border: 1px solid var(--line); }
+.sw-row small { color: var(--ink-2); }
+.status-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 16px; }
+.st-chip { border-radius: var(--r-md); padding: 12px; color: var(--on-status); font-weight: 800; font-size: 19px; display: flex; flex-direction: column; gap: 6px; }
+.st-chip small { font-weight: 400; font-size: 13px; }
+
+/* ---------- Lembar: tipe ---------- */
+.fontcmp { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.fontcard { background: #fff; border-radius: var(--r-lg); padding: 20px; }
+.fontcard h3 { margin: 0 0 4px; font-size: 19px; }
+.fontcard .why { color: #3f525c; font-size: 15px; line-height: 1.45; margin: 0 0 16px; }
+.spec-big { font-size: 49px; font-weight: 700; line-height: 1.05; }
+.spec-mid { font-size: 25px; font-weight: 700; margin-top: 8px; }
+.spec-body { font-size: 20px; margin-top: 8px; line-height: 1.4; }
+.spec-glyph { font-size: 31px; margin-top: 12px; letter-spacing: 0.04em; }
+.scale { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--r-lg); overflow: hidden; font-size: 15px; }
+.scale th, .scale td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #d3dee2; vertical-align: baseline; }
+.scale th { background: #f4f8f9; font-size: 14px; color: #3f525c; }
+
+/* ---------- Ikon (bentuk isi, bukan garis tipis) ---------- */
+.ico { display: inline-block; flex: none; }
+
+/* =========================================================
+   FRAME TV 1280x720 (gelap)
+   ========================================================= */
+.frame-label { font-size: 15px; color: #3f525c; margin: 24px 0 8px; }
+.tv { width: 1280px; height: 720px; overflow: hidden; background: var(--canvas); color: var(--ink-1);
+      display: grid; grid-template-rows: 56px 1fr 76px; gap: 12px; padding: 16px; }
+.tv-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
+.tv-head .who b { display: block; font-size: 25px; line-height: 1.1; }
+.tv-head .who span { font-size: 16px; color: var(--ink-2); }
+.tv-clock { display: flex; align-items: baseline; gap: 12px; }
+.tv-clock .t { font-size: 39px; font-weight: 700; line-height: 1; }
+.tv-clock .z { font-size: 16px; color: var(--ink-2); font-weight: 700; }
+.tv-clock .d { font-size: 20px; color: var(--ink-2); }
+
+.tv-main { display: grid; grid-template-columns: 733px 1fr; gap: 12px; min-height: 0; }
+.tv-left { display: grid; grid-template-rows: 150px 1fr; gap: 12px; min-height: 0; }
+.tv-right { display: grid; grid-template-rows: 1fr 1fr; gap: 12px; min-height: 0; }
+.card { background: var(--surface); border-radius: var(--r-lg); min-height: 0; overflow: hidden; }
+
+/* Status: blok warna = motif identitas */
+.status { display: grid; grid-template-columns: 250px 1fr; }
+.status .blk { background: var(--st-good); color: var(--on-status); display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 24px; }
+.status .blk .w { font-size: 49px; font-weight: 800; line-height: 1; }
+.status .blk.long .w { font-size: 31px; line-height: 1.05; }
+.status .txt { padding: 18px 24px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.status .txt .k { font-size: 16px; color: var(--ink-2); }
+.status .txt .msg { font-size: 25px; font-weight: 700; line-height: 1.2; }
+.status .txt .meta { font-size: 16px; color: var(--ink-3); }
+.blk.good { background: var(--st-good); } .blk.warning { background: var(--st-warning); }
+.blk.serious { background: var(--st-serious); } .blk.critical { background: var(--st-critical); } .blk.unknown { background: var(--st-unknown); }
+
+/* Panel topik berputar */
+.topic { display: grid; grid-template-rows: 52px 1fr; }
+.topics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-bottom: 1px solid var(--line); padding: 0 12px; }
+.topics span { font-size: 16px; color: var(--ink-3); display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.15; padding: 0 6px; }
+.topics span.on { color: var(--ink-1); font-weight: 700; box-shadow: inset 0 -3px 0 var(--accent); }
+.topic-body { padding: 20px 24px; display: grid; grid-template-rows: 1fr auto; min-height: 0; }
+.days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.day { background: var(--surface-2); border-radius: var(--r-md); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; }
+.day .n { font-size: 20px; color: var(--ink-2); font-weight: 700; }
+.day .row { display: flex; align-items: center; gap: 12px; }
+.day .tmp { font-size: 49px; font-weight: 700; line-height: 1; }
+.day .tmp small { font-size: 20px; color: var(--ink-2); font-weight: 400; margin-left: 2px; }
+.day .c { font-size: 20px; font-weight: 700; }
+.day .r { font-size: 16px; color: var(--ink-2); }
+.fresh { font-size: 16px; color: var(--ink-3); text-align: right; padding-top: 10px; }
+
+/* Kolom kanan */
+.rc { padding: 16px 22px; display: flex; flex-direction: column; gap: 8px; }
+.rc h3 { margin: 0; font-size: 20px; display: flex; justify-content: space-between; align-items: baseline; }
+.rc h3 small { font-size: 16px; color: var(--ink-3); font-weight: 400; }
+.big { font-size: 61px; font-weight: 700; line-height: 1; }
+.big small { font-size: 25px; color: var(--ink-2); font-weight: 400; margin-left: 6px; }
+.sub { font-size: 20px; color: var(--ink-2); }
+.split { display: flex; height: 14px; gap: 2px; margin-top: 4px; }
+.split i { display: block; border-radius: 4px; }
+.legend { display: flex; justify-content: space-between; font-size: 16px; color: var(--ink-1); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend b { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.facts { display: flex; gap: 24px; font-size: 20px; }
+.facts div { display: flex; flex-direction: column; gap: 2px; }
+.facts small { font-size: 16px; color: var(--ink-3); }
+.age { font-size: 16px; color: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 2px 8px; }
+
+/* Footer: ticker + QR */
+.tv-foot { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; background: var(--surface); border-radius: var(--r-lg); padding: 0 6px 0 22px; }
+.ticker { white-space: nowrap; overflow: hidden; font-size: 20px; }
+.ticker span + span { margin-left: 56px; }
+.ticker b { color: var(--ink-2); font-weight: 700; margin-right: 10px; }
+.qr { display: flex; align-items: center; gap: 12px; }
+.qr p { margin: 0; font-size: 16px; color: var(--ink-2); line-height: 1.25; text-align: right; }
+.qr .code { width: 66px; height: 66px; background: #fff; border-radius: var(--r-sm); padding: 4px; }
+.qrph { display: flex; align-items: center; justify-content: center; color: #566a74; font-size: 13px; font-weight: 700; }
+
+/* =========================================================
+   FRAME MOBILE 390 & DESKTOP (terang)
+   ========================================================= */
+.frames { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+.m { width: 390px; background: var(--canvas); color: var(--ink-1); padding: 16px 14px 32px; display: flex; flex-direction: column; gap: 12px; }
+.m .hd { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 2px 8px; }
+.m .hd b { font-size: 23px; display: block; line-height: 1.15; }
+.m .hd span { font-size: 13px; color: var(--ink-3); }
+.btn { min-height: 48px; padding: 0 16px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface); color: var(--ink-1);
+       font: 700 16px var(--font); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.mc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.mc .in { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.mc h2 { font-size: 19px; margin: 0; }
+.mst .blk { padding: 14px 16px; display: flex; align-items: center; gap: 12px; color: var(--on-status); }
+.mst .blk .w { font-size: 33px; font-weight: 800; line-height: 1; }
+.mst .in .k { font-size: 13px; color: var(--ink-3); }
+.mst .in .m2 { font-size: 19px; font-weight: 700; }
+.mdays { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mdays div { background: var(--surface-2); border-radius: var(--r-md); padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+.mdays .n { font-size: 13px; color: var(--ink-2); font-weight: 700; }
+.mdays .t { font-size: 28px; font-weight: 700; line-height: 1; }
+.mdays .t small { font-size: 13px; color: var(--ink-2); font-weight: 400; }
+.mdays .r { font-size: 13px; color: var(--ink-2); line-height: 1.3; }
+.hr { height: 1px; background: var(--line); }
+.mq .mag { font-size: 28px; font-weight: 700; }
+.mq p { margin: 0; font-size: 16px; line-height: 1.4; }
+.mq .meta { color: var(--ink-2); }
+.ann p { margin: 0; font-size: 16px; line-height: 1.4; }
+.ann .meta { color: var(--ink-3); font-size: 13px; }
+.prods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.prod { background: var(--surface-2); border-radius: var(--r-md); overflow: hidden; }
+.prod .ph { aspect-ratio: 4 / 3; background: var(--line); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--ink-2); text-align: center; padding: 8px; }
+.prod .pi { padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+.prod b { font-size: 16px; }
+.prod .p { font-size: 16px; font-weight: 700; }
+.prod .s { font-size: 13px; color: var(--ink-3); }
+.apps a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 10px 14px;
+          border: 1px solid var(--line); border-radius: var(--r-md); color: var(--ink-1); text-decoration: none; background: var(--surface-2); }
+.apps a + a { margin-top: 8px; }
+.apps a b { font-size: 16px; display: block; }
+.apps a span { font-size: 13px; color: var(--ink-2); }
+.apps a .go { color: var(--accent); font-size: 28px; line-height: 1; }
+.mfoot { font-size: 13px; color: var(--ink-3); text-align: center; padding-top: 8px; line-height: 1.5; }
+
+.desk { width: 1280px; background: var(--canvas); color: var(--ink-1); padding: 24px 0 40px; }
+.desk .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 1fr 380px; gap: 16px; align-items: start; }
+.desk .hd { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding: 0 2px 8px; }
+.desk .hd b { font-size: 28px; display: block; }
+.desk .hd span { font-size: 13px; color: var(--ink-3); }
+.desk .col { display: flex; flex-direction: column; gap: 16px; }
+.desk .mst .blk .w { font-size: 40px; }
+.desk .mdays .t { font-size: 33px; }
+.desk .mfoot { grid-column: 1 / -1; }
+
+/* Identitas: logo + nama desa oranye. Saat Waspada/Siaga/Awas (.alert) nama kembali ke ink-1,
+   supaya selama ada peringatan oranye hanya berarti status. */
+.brandline { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brandline img { flex: none; display: block; }
+.tv-head .who b, .m .hd b, .desk .hd b { color: var(--brand); }
+.alert .tv-head .who b, .alert .hd b { color: var(--ink-1); }

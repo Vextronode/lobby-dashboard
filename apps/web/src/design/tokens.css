@@ -37,7 +37,6 @@ body {
 
   --color-border: #e2e8f0;
   --color-border-subtle: #f1f5f9;
-  --color-border-focus: #3b82f6;
 
   --color-text-primary: #0f172a;
   --color-text-secondary: #475569;
@@ -67,7 +66,8 @@ body {
 
   /* Typography */
   --font-sans:
-    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Elevation Shadows */
@@ -86,4 +86,84 @@ body {
   --space-md: 12px;
   --space-lg: 16px;
   --space-xl: 20px;
+}
+
+/*
+ * Design v2 (docs/design/design-v2.md). Komponen pindah ke token ini bertahap;
+ * token di atas dihapus setelah tidak ada yang memakainya.
+ * Bawaan terang (mobile & desktop); gelap untuk TV ([data-theme='dark']) dan HP bertema gelap.
+ * Kontras dihitung terhadap canvas/surface/surface-2 tema yang sama (WCAG 2.x).
+ */
+:root {
+  --canvas: #eef3f4;
+  --surface: #ffffff;
+  --surface-2: #f4f8f9;
+  --line: #d3dee2;
+  --ink-1: #10212a; /* 14.7-16.5:1 */
+  --ink-2: #3f525c; /* 7.3-8.2:1 */
+  --ink-3: #566a74; /* 5.1-5.7:1 */
+  --brand: #a8481a; /* hanya nama desa; 5.2:1 */
+
+  /* Isi blok status. Teks di atasnya selalu --on-status, selalu dengan ikon + kata. */
+  --st-good: #2fb85a; /* teks 6.8:1 */
+  --st-warning: #f2b83a; /* teks 9.8:1 */
+  --st-serious: #ef8a52; /* teks 7.1:1 */
+  --st-critical: #e5575a; /* teks 4.9:1 */
+  --st-unknown: #8a9aa4; /* teks 6.1:1 */
+  --on-status: #0e1a22;
+
+  /* Dua seri data (laki-laki/perempuan); lolos cek CVD di kedua tema. */
+  --series-1: #4f8fe0;
+  --series-2: #d0789f;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+
+  /* Skala huruf TV (rasio 1.25, minimum 16px) */
+  --tv-fs-meta: 16px;
+  --tv-fs-body: 20px;
+  --tv-fs-lead: 25px;
+  --tv-fs-clock: 39px;
+  --tv-fs-num: 49px;
+  --tv-fs-hero: 61px;
+
+  /* Skala huruf mobile (rasio 1.2, minimum 13px) */
+  --fs-meta: 13px;
+  --fs-body: 16px;
+  --fs-title: 19px;
+  --fs-num: 28px;
+  --fs-hero: 33px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0e1a22;
+    --surface: #15252f;
+    --surface-2: #1c303c;
+    --line: #2a4250;
+    --ink-1: #edf2f4; /* 12.1-15.6:1 */
+    --ink-2: #a9b8c0; /* 6.7-8.7:1 */
+    --ink-3: #8fa3ae; /* 5.2-6.7:1 */
+    --brand: #f47b20; /* 6.5:1 */
+  }
+}
+
+[data-theme='dark'] {
+  --canvas: #0e1a22;
+  --surface: #15252f;
+  --surface-2: #1c303c;
+  --line: #2a4250;
+  --ink-1: #edf2f4;
+  --ink-2: #a9b8c0;
+  --ink-3: #8fa3ae;
+  --brand: #f47b20;
 }

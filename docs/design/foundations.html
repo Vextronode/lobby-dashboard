@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fondasi Desain v2 - Lobby Desa Cibenda</title>
+<!-- Mockup saja. Implementasi menyimpan file font sendiri (self-host), tanpa request ke Google saat runtime. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Plus+Jakarta+Sans:wght@400;700;800&display=block">
+<link rel="stylesheet" href="v2.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-good" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="var(--icon-cut,#2fb85a)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 1.5L23 21.5H1z" fill="currentColor"/><rect x="10.8" y="8" width="2.4" height="7.5" rx="1" fill="var(--icon-cut,#f2b83a)"/><circle cx="12" cy="18.2" r="1.4" fill="var(--icon-cut,#f2b83a)"/></symbol>
+    <symbol id="i-siaga" viewBox="0 0 24 24"><path d="M12 .8L23.2 12 12 23.2.8 12z" fill="currentColor"/><rect x="10.8" y="6" width="2.4" height="8" rx="1" fill="var(--icon-cut,#ef8a52)"/><circle cx="12" cy="17.2" r="1.4" fill="var(--icon-cut,#ef8a52)"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><path d="M7.5 1h9L23 7.5v9L16.5 23h-9L1 16.5v-9z" fill="currentColor"/><rect x="10.8" y="5.5" width="2.4" height="9" rx="1" fill="var(--icon-cut,#e5575a)"/><circle cx="12" cy="18" r="1.5" fill="var(--icon-cut,#e5575a)"/></symbol>
+    <symbol id="i-unknown" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M9 9.2a3 3 0 1 1 4.2 2.8c-.9.4-1.2 1-1.2 1.9v.6" fill="none" stroke="var(--icon-cut,#8a9aa4)" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.4" fill="var(--icon-cut,#8a9aa4)"/></symbol>
+    <symbol id="w-suncloud" viewBox="0 0 48 48"><circle cx="17" cy="17" r="9" fill="#f2b83a"/><path d="M14 38a8 8 0 0 1 1-15.9A11 11 0 0 1 36 24a7 7 0 0 1 0 14z" fill="currentColor"/></symbol>
+    <symbol id="w-cloud" viewBox="0 0 48 48"><path d="M12 38a9 9 0 0 1 1.2-17.9A12 12 0 0 1 36 21a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></symbol>
+    <symbol id="w-rain" viewBox="0 0 48 48"><path d="M12 30a8.5 8.5 0 0 1 1.1-16.9A11.5 11.5 0 0 1 35 14a8 8 0 0 1 0 16z" fill="currentColor"/><path d="M16 35l-2 6M24 35l-2 6M32 35l-2 6" stroke="#4f8fe0" stroke-width="3" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<main class="sheet">
+  <h1>Fondasi desain v2: TV, mobile, desktop</h1>
+  <p>Satu set token untuk tiga layar. Layout memakai susunan aplikasi sekarang (status di atas, satu panel topik berputar, kolom kanan Penduduk dan Gempa Pangandaran, footer ticker dan QR). Angka di frame adalah data contoh dari mock upstream, bukan data asli desa.</p>
+  <p>Arah desain: papan informasi publik untuk warga dari segala usia, dibaca dari kursi tunggu lobi berjarak 2 sampai 4 meter. Tenang, besar, satu titik fokus: status kesiapsiagaan. Setelan antislop: ENERGY 1, RHYTHM 2, MOTION 1.</p>
+
+  <!-- ===== Palet ===== -->
+  <section class="sec" id="palet">
+    <h2>Warna</h2>
+    <p>Netral bernuansa laut malam (biru kehijauan gelap), bukan hitam murni dan bukan abu-abu slate bawaan. Identitas oranye hanya pada nama desa di header, dan kembali ke warna teks saat Waspada, Siaga, atau Awas. Penanda topik, tautan, dan fokus memakai warna teks. Warna status khusus untuk status, selalu dengan ikon dan kata. Angka rasio dihitung dengan contrast-check.py, bukan perkiraan.</p>
+    <div class="pal">
+      <div class="pal-col theme-dark">
+        <h3>Gelap (TV)</h3>
+        <div class="sw-row"><span class="sw" style="background:#0e1a22"></span><span>canvas <small>#0e1a22</small></span><small>latar</small></div>
+        <div class="sw-row"><span class="sw" style="background:#15252f"></span><span>surface <small>#15252f</small></span><small>kartu</small></div>
+        <div class="sw-row"><span class="sw" style="background:#1c303c"></span><span>surface-2 <small>#1c303c</small></span><small>blok di dalam kartu</small></div>
+        <div class="sw-row"><span class="sw" style="background:#edf2f4"></span><span>ink-1 <small>#edf2f4</small></span><small class="num">12.1 sampai 15.6 : 1</small></div>
+        <div class="sw-row"><span class="sw" style="background:#a9b8c0"></span><span>ink-2 <small>#a9b8c0</small></span><small class="num">6.7 sampai 8.7 : 1</small></div>
+        <div class="sw-row"><span class="sw" style="background:#8fa3ae"></span><span>ink-3 <small>#8fa3ae</small></span><small class="num">5.2 sampai 6.7 : 1</small></div>
+        <div class="sw-row"><span class="sw" style="background:#f47b20"></span><span>identitas <small>#f47b20</small></span><small class="num">nama desa, 6.5 : 1</small></div>
+      </div>
+      <div class="pal-col theme-light">
+        <h3>Terang (mobile, desktop)</h3>
+        <div class="sw-row"><span class="sw" style="background:#eef3f4"></span><span>canvas <small>#eef3f4</small></span><small>latar</small></div>
+        <div class="sw-row"><span class="sw" style="background:#ffffff"></span><span>surface <small>#ffffff</small></span><small>kartu</small></div>
+        <div class="sw-row"><span class="sw" style="background:#f4f8f9"></span><span>surface-2 <small>#f4f8f9</small></span><small>blok di dalam kartu</small></div>
+        <div class="sw-row"><span class="sw" style="background:#10212a"></span><span>ink-1 <small>#10212a</small></span><small class="num">14.7 sampai 16.5 : 1</small></div>
+        <div class="sw-row"><span class="sw" style="background:#3f525c"></span><span>ink-2 <small>#3f525c</small></span><small class="num">7.3 sampai 8.2 : 1</small></div>
+        <div class="sw-row"><span class="sw" style="background:#566a74"></span><span>ink-3 <small>#566a74</small></span><small class="num">5.1 sampai 5.7 : 1</small></div>
+        <div class="sw-row"><span class="sw" style="background:#a8481a"></span><span>identitas <small>#a8481a</small></span><small class="num">nama desa, 5.2 : 1</small></div>
+      </div>
+    </div>
+    <div class="status-row">
+      <div class="st-chip" style="background:var(--st-good)"><svg class="ico" width="28" height="28" style="--icon-cut:#2fb85a"><use href="#i-good"/></svg>Aman<small class="num">#2fb85a, teks 6.8:1</small></div>
+      <div class="st-chip" style="background:var(--st-warning)"><svg class="ico" width="28" height="28" style="--icon-cut:#f2b83a"><use href="#i-warn"/></svg>Waspada<small class="num">#f2b83a, teks 9.8:1</small></div>
+      <div class="st-chip" style="background:var(--st-serious)"><svg class="ico" width="28" height="28" style="--icon-cut:#ef8a52"><use href="#i-siaga"/></svg>Siaga<small class="num">#ef8a52, teks 7.1:1</small></div>
+      <div class="st-chip" style="background:var(--st-critical)"><svg class="ico" width="28" height="28" style="--icon-cut:#e5575a"><use href="#i-stop"/></svg>Awas<small class="num">#e5575a, teks 4.9:1</small></div>
+      <div class="st-chip" style="background:var(--st-unknown)"><svg class="ico" width="28" height="28" style="--icon-cut:#8a9aa4"><use href="#i-unknown"/></svg>Tidak diketahui<small class="num">#8a9aa4, teks 6.1:1</small></div>
+    </div>
+  </section>
+
+  <!-- ===== Tipe ===== -->
+  <section class="sec" id="tipe">
+    <h2>Huruf</h2>
+    <p>Satu keluarga huruf untuk semua layar. Kandidat A direkomendasikan; B sebagai alternatif bila ingin nuansa yang lebih "Indonesia". Keduanya gratis (lisensi OFL) dan punya angka tabular, sudah dicek di browser: jam dan angka tidak bergeser saat berubah.</p>
+    <div class="fontcmp">
+      <div class="fontcard" style="font-family:'Atkinson Hyperlegible Next'">
+        <h3>A. Atkinson Hyperlegible Next (rekomendasi)</h3>
+        <p class="why">Dirancang Braille Institute untuk pembaca dengan penglihatan rendah. Huruf yang mirip dibuat berbeda jelas, cocok untuk TV yang dibaca dari jauh oleh warga lanjut usia.</p>
+        <div class="spec-big num">17.09 WIB</div>
+        <div class="spec-mid num">4.210 jiwa, M 4.6, 30°C</div>
+        <div class="spec-body">Tidak ada peringatan aktif. Jadwal posyandu November.</div>
+        <div class="spec-glyph">Il1 O0 rn m 5S 8B</div>
+      </div>
+      <div class="fontcard" style="font-family:'Plus Jakarta Sans'">
+        <h3>B. Plus Jakarta Sans</h3>
+        <p class="why">Dibuat Tokotype (studio Indonesia) untuk identitas kota Jakarta. Lebih berkarakter, tetapi pembedaan Il1 dan 0O lebih lemah dibanding A.</p>
+        <div class="spec-big num">17.09 WIB</div>
+        <div class="spec-mid num">4.210 jiwa, M 4.6, 30°C</div>
+        <div class="spec-body">Tidak ada peringatan aktif. Jadwal posyandu November.</div>
+        <div class="spec-glyph">Il1 O0 rn m 5S 8B</div>
+      </div>
+    </div>
+
+    <p style="margin-top:24px">Skala ukuran. TV memakai rasio 1.25 dengan minimum 16px. Mobile memakai rasio 1.2 dengan minimum 13px dan isian form 16px. Desktop sama dengan mobile, hanya angka besar naik satu langkah. Berat: 400 isi, 700 judul dan angka, 800 hanya untuk kata status.</p>
+    <table class="scale">
+      <thead><tr><th>Peran</th><th>TV</th><th>Mobile</th><th>Desktop</th><th>Dipakai untuk</th></tr></thead>
+      <tbody>
+        <tr><td>meta</td><td class="num">16</td><td class="num">13</td><td class="num">13</td><td>waktu sinkron, "per 17.00", label kecil</td></tr>
+        <tr><td>isi</td><td class="num">20</td><td class="num">16</td><td class="num">16</td><td>kalimat, kondisi cuaca, ticker</td></tr>
+        <tr><td>judul kartu</td><td class="num">20 tebal</td><td class="num">19</td><td class="num">19</td><td>Penduduk Desa, Gempa Pangandaran</td></tr>
+        <tr><td>pesan utama</td><td class="num">25</td><td class="num">19 tebal</td><td class="num">23</td><td>pesan status, nama desa di header TV</td></tr>
+        <tr><td>angka</td><td class="num">49</td><td class="num">28</td><td class="num">33</td><td>suhu, magnitudo, jam (TV 39)</td></tr>
+        <tr><td>angka utama</td><td class="num">61</td><td class="num">33</td><td class="num">40</td><td>total jiwa, magnitudo di TV, kata status</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:16px">Jarak: 4, 8, 12, 16, 24, 32, 48. Sudut: 4 (QR, label kecil), 8 (blok di dalam kartu), 12 (kartu). Tanpa bayangan dan tanpa gradien: kartu dibedakan dari latar lewat nada warna (gelap) atau garis 1px (terang).</p>
+  </section>
+
+  <!-- ===== TV ===== -->
+  <section class="sec">
+    <h2>TV 1280 x 720 (gelap)</h2>
+    <p>Layout sama dengan aplikasi sekarang, isinya dikurangi. Blok warna status adalah satu-satunya bidang warna besar di layar. Tab topik bukan tombol (TV tidak punya input), hanya penanda topik yang sedang tampil.</p>
+
+    <div class="frame-label">Normal: status Aman, topik Prakiraan Cuaca</div>
+    <div class="tv theme-dark" id="tv-normal">
+      <header class="tv-head">
+        <div class="brandline"><img src="assets/logo-kab-pangandaran.png" width="46" height="46" alt="Lambang Kabupaten Pangandaran"><div class="who"><b>Pemerintah Desa Cibenda</b><span>Kecamatan Parigi, Kabupaten Pangandaran</span></div></div>
+        <div class="tv-clock num"><span class="t">17.09</span><span class="z">WIB</span><span class="d">7 Des 2026</span></div>
+      </header>
+      <div class="tv-main">
+        <div class="tv-left">
+          <section class="card status">
+            <div class="blk good"><svg class="ico" width="40" height="40" style="--icon-cut:#2fb85a"><use href="#i-good"/></svg><span class="w">Aman</span></div>
+            <div class="txt"><span class="k">Kesiapsiagaan</span><span class="msg">Tidak ada peringatan aktif</span><span class="meta num">Sinkronisasi 17.09 WIB</span></div>
+          </section>
+          <section class="card topic">
+            <div class="topics"><span>Layanan Surat Desa</span><span>Profil Warga Desa</span><span class="on">Prakiraan Cuaca</span><span>Etalase CiMart</span><span>Gempa Terkini BMKG</span></div>
+            <div class="topic-body">
+              <div class="days">
+                <div class="day"><span class="n">Hari Ini</span><div class="row"><svg class="ico" width="48" height="48" style="color:var(--ink-2)"><use href="#w-suncloud"/></svg><span class="tmp num">30°<small>maks</small></span></div><span class="c">Cerah Berawan</span><span class="r num">Peluang hujan 20%</span></div>
+                <div class="day"><span class="n">Besok</span><div class="row"><svg class="ico" width="48" height="48" style="color:var(--ink-2)"><use href="#w-rain"/></svg><span class="tmp num">28°<small>maks</small></span></div><span class="c">Hujan Ringan</span><span class="r num">Peluang hujan 60%</span></div>
+                <div class="day"><span class="n">Lusa</span><div class="row"><svg class="ico" width="48" height="48" style="color:var(--ink-2)"><use href="#w-cloud"/></svg><span class="tmp num">29°<small>maks</small></span></div><span class="c">Berawan</span><span class="r num">Peluang hujan 35%</span></div>
+              </div>
+              <div class="fresh">Sumber BMKG, wilayah pesisir Pangandaran</div>
+            </div>
+          </section>
+        </div>
+        <div class="tv-right">
+          <section class="card rc">
+            <h3>Penduduk Desa <small>Data per Nov 2026</small></h3>
+            <div class="big num">4.210<small>jiwa</small></div>
+            <div class="sub num">1.288 Kepala Keluarga (KK)</div>
+            <div class="split"><i style="flex:2131;background:var(--series-1)"></i><i style="flex:2079;background:var(--series-2)"></i></div>
+            <div class="legend num"><span><b style="background:var(--series-1)"></b>Laki-laki 2.131</span><span><b style="background:var(--series-2)"></b>Perempuan 2.079</span></div>
+          </section>
+          <section class="card rc">
+            <h3>Gempa Pangandaran <span class="age">Lebih dari 24 jam lalu</span></h3>
+            <div class="big num">M 4.6</div>
+            <div class="sub">62 km BaratDaya PANGANDARAN-JABAR</div>
+            <div class="facts num"><div><small>Jarak</small>62 km dari Cibenda</div><div><small>Kedalaman</small>18 km</div></div>
+            <div class="sub" style="color:var(--ink-1)">Tidak berpotensi tsunami</div>
+          </section>
+        </div>
+      </div>
+      <footer class="tv-foot">
+        <div class="ticker"><span><b>Pengumuman</b>Jadwal posyandu November, 30 Okt 2026</span><span><b>Pengumuman</b>Kerja bakti membersihkan saluran air, 25 Okt 2026</span></div>
+        <div class="qr"><p>Pindai untuk<br>membuka di HP</p><div class="code qrph">QR</div></div>
+      </footer>
+    </div>
+
+    <div class="frame-label">Status tidak diketahui (F01: tidak pernah tampil "Aman" saat data tidak ada), topik Penduduk tetap berjalan</div>
+    <div class="tv theme-dark" id="tv-unknown">
+      <header class="tv-head">
+        <div class="brandline"><img src="assets/logo-kab-pangandaran.png" width="46" height="46" alt="Lambang Kabupaten Pangandaran"><div class="who"><b>Pemerintah Desa Cibenda</b><span>Kecamatan Parigi, Kabupaten Pangandaran</span></div></div>
+        <div class="tv-clock num"><span class="t">17.09</span><span class="z">WIB</span><span class="d">7 Des 2026</span></div>
+      </header>
+      <div class="tv-main">
+        <div class="tv-left">
+          <section class="card status">
+            <div class="blk unknown long"><svg class="ico" width="40" height="40" style="--icon-cut:#8a9aa4"><use href="#i-unknown"/></svg><span class="w">Tidak diketahui</span></div>
+            <div class="txt"><span class="k">Kesiapsiagaan</span><span class="msg">Status tidak dapat dipastikan</span><span class="meta num">Terakhir diperbarui 14.20, data mungkin tidak terkini</span></div>
+          </section>
+          <section class="card topic">
+            <div class="topics"><span>Layanan Surat Desa</span><span>Profil Warga Desa</span><span>Prakiraan Cuaca</span><span>Etalase CiMart</span><span class="on">Gempa Terkini BMKG</span></div>
+            <div class="topic-body">
+              <div style="display:flex;flex-direction:column;justify-content:center;gap:8px">
+                <span style="font-size:25px;font-weight:700">Belum ada informasi gempa</span>
+                <span style="font-size:20px;color:var(--ink-2)">Data gempa dari BMKG belum bisa diambil. Layar akan memperbarui sendiri.</span>
+              </div>
+              <div class="fresh"></div>
+            </div>
+          </section>
+        </div>
+        <div class="tv-right">
+          <section class="card rc">
+            <h3>Penduduk Desa</h3>
+            <div style="font-size:25px;font-weight:700;margin-top:24px">Data kependudukan belum tersedia</div>
+          </section>
+          <section class="card rc">
+            <h3>Gempa Pangandaran <small class="num">per 14.20</small></h3>
+            <div class="big num">M 4.6</div>
+            <div class="sub">62 km BaratDaya PANGANDARAN-JABAR</div>
+            <div class="facts num"><div><small>Jarak</small>62 km dari Cibenda</div><div><small>Kedalaman</small>18 km</div></div>
+            <div class="sub" style="color:var(--ink-1)">Tidak berpotensi tsunami</div>
+          </section>
+        </div>
+      </div>
+      <footer class="tv-foot">
+        <div class="ticker"><span><b>Pengumuman</b>Jadwal posyandu November, 30 Okt 2026</span></div>
+        <div class="qr"><p>Pindai untuk<br>membuka di HP</p><div class="code qrph">QR</div></div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===== Mobile & Desktop ===== -->
+  <section class="sec">
+    <h2>Mobile 390 dan desktop 1280 (terang)</h2>
+    <p>Halaman warga dari QR. Tema terang karena dibaca di HP, sering di luar ruangan. Urutan kartu sama dengan aplikasi sekarang. Desktop memakai dua kolom: informasi di kiri, aplikasi dan CiMart di kanan.</p>
+    <div class="frames">
+      <div>
+        <div class="frame-label">Mobile 390</div>
+        <div class="m theme-light" id="mobile">
+          <div class="hd"><div class="brandline"><img src="assets/logo-kab-pangandaran.png" width="40" height="40" alt="Lambang Kabupaten Pangandaran"><div><b>Lobby Desa Cibenda</b><span class="num">Diperbarui 17.09 WIB</span></div></div><button class="btn" type="button">Perbarui</button></div>
+          <section class="mc mst">
+            <div class="blk" style="background:var(--st-good)"><svg class="ico" width="32" height="32" style="--icon-cut:#2fb85a"><use href="#i-good"/></svg><span class="w">Aman</span></div>
+            <div class="in"><span class="k">Kesiapsiagaan</span><span class="m2">Tidak ada peringatan aktif</span></div>
+          </section>
+          <section class="mc"><div class="in">
+            <h2>Cuaca &amp; Gempa Terkini</h2>
+            <div class="mdays num">
+              <div><span class="n">Hari Ini</span><span class="t">30°<small> maks</small></span><span class="r">Cerah Berawan<br>Hujan 20%</span></div>
+              <div><span class="n">Besok</span><span class="t">28°<small> maks</small></span><span class="r">Hujan Ringan<br>Hujan 60%</span></div>
+              <div><span class="n">Lusa</span><span class="t">29°<small> maks</small></span><span class="r">Berawan<br>Hujan 35%</span></div>
+            </div>
+            <div class="hr"></div>
+            <div class="mq"><span class="mag num">M 4.6</span><p>62 km BaratDaya PANGANDARAN-JABAR</p><p class="meta num">62 km dari Cibenda, kedalaman 18 km</p><p class="meta">Lebih dari 24 jam lalu</p></div>
+          </div></section>
+          <section class="mc ann"><div class="in">
+            <h2>Pengumuman Resmi Desa</h2>
+            <p><b>Jadwal posyandu November</b></p>
+            <p class="meta num">Jumat, 30 Okt 2026, 09.00 WIB</p>
+          </div></section>
+          <section class="mc"><div class="in">
+            <h2>Etalase CiMart</h2>
+            <div class="prods">
+              <div class="prod"><div class="ph">Foto belum tersedia</div><div class="pi"><b>Keripik Pisang</b><span class="p num">Rp 15.000 / bungkus</span><span class="s">Toko Oleh-oleh Cibenda</span></div></div>
+              <div class="prod"><div class="ph">Foto belum tersedia</div><div class="pi"><b>Gula Aren Cetak</b><span class="p num">Rp 22.000 / kg</span><span class="s">Koperasi Aren Patrol</span></div></div>
+            </div>
+          </div></section>
+          <section class="mc apps"><div class="in">
+            <h2>Portal Aplikasi Desa</h2>
+            <div>
+              <a href="#mobile"><div><b>Buka SIGAP</b><span>Kesiapsiagaan bencana</span></div><span class="go" aria-hidden="true">›</span></a>
+              <a href="#mobile"><div><b>Ajukan Surat (SID)</b><span>Surat dari Kantor Desa</span></div><span class="go" aria-hidden="true">›</span></a>
+              <a href="#mobile"><div><b>Belanja di CiMart</b><span>Produk warga Cibenda</span></div><span class="go" aria-hidden="true">›</span></a>
+            </div>
+          </div></section>
+          <div class="mfoot">Pemerintah Desa Cibenda<br>Kecamatan Parigi, Kabupaten Pangandaran</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="frame-label">Desktop 1280 (lebar isi maksimum 1040)</div>
+        <div class="desk theme-light" id="desktop">
+          <div class="wrap">
+            <div class="hd"><div class="brandline"><img src="assets/logo-kab-pangandaran.png" width="40" height="40" alt="Lambang Kabupaten Pangandaran"><div><b>Lobby Desa Cibenda</b><span class="num">Diperbarui 17.09 WIB</span></div></div><button class="btn" type="button">Perbarui</button></div>
+            <div class="col">
+              <section class="mc mst">
+                <div class="blk" style="background:var(--st-good)"><svg class="ico" width="36" height="36" style="--icon-cut:#2fb85a"><use href="#i-good"/></svg><span class="w">Aman</span></div>
+                <div class="in"><span class="k">Kesiapsiagaan</span><span class="m2">Tidak ada peringatan aktif</span></div>
+              </section>
+              <section class="mc"><div class="in">
+                <h2>Cuaca &amp; Gempa Terkini</h2>
+                <div class="mdays num">
+                  <div><span class="n">Hari Ini</span><span class="t">30°<small> maks</small></span><span class="r">Cerah Berawan, hujan 20%</span></div>
+                  <div><span class="n">Besok</span><span class="t">28°<small> maks</small></span><span class="r">Hujan Ringan, hujan 60%</span></div>
+                  <div><span class="n">Lusa</span><span class="t">29°<small> maks</small></span><span class="r">Berawan, hujan 35%</span></div>
+                </div>
+                <div class="hr"></div>
+                <div class="mq"><span class="mag num">M 4.6</span><p>62 km BaratDaya PANGANDARAN-JABAR</p><p class="meta num">62 km dari Cibenda, kedalaman 18 km. Lebih dari 24 jam lalu.</p></div>
+              </div></section>
+              <section class="mc ann"><div class="in">
+                <h2>Pengumuman Resmi Desa</h2>
+                <p><b>Jadwal posyandu November</b></p>
+                <p class="meta num">Jumat, 30 Okt 2026, 09.00 WIB</p>
+              </div></section>
+            </div>
+            <div class="col">
+              <section class="mc apps"><div class="in">
+                <h2>Portal Aplikasi Desa</h2>
+                <div>
+                  <a href="#desktop"><div><b>Buka SIGAP</b><span>Kesiapsiagaan bencana</span></div><span class="go" aria-hidden="true">›</span></a>
+                  <a href="#desktop"><div><b>Ajukan Surat (SID)</b><span>Surat dari Kantor Desa</span></div><span class="go" aria-hidden="true">›</span></a>
+                  <a href="#desktop"><div><b>Belanja di CiMart</b><span>Produk warga Cibenda</span></div><span class="go" aria-hidden="true">›</span></a>
+                </div>
+              </div></section>
+              <section class="mc"><div class="in">
+                <h2>Etalase CiMart</h2>
+                <div class="prods">
+                  <div class="prod"><div class="ph">Foto belum tersedia</div><div class="pi"><b>Keripik Pisang</b><span class="p num">Rp 15.000 / bungkus</span><span class="s">Toko Oleh-oleh Cibenda</span></div></div>
+                  <div class="prod"><div class="ph">Foto belum tersedia</div><div class="pi"><b>Gula Aren Cetak</b><span class="p num">Rp 22.000 / kg</span><span class="s">Koperasi Aren Patrol</span></div></div>
+                </div>
+              </div></section>
+            </div>
+            <div class="mfoot">Pemerintah Desa Cibenda, Kecamatan Parigi, Kabupaten Pangandaran</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,7 +1,6 @@
 import type { ContentResponse, StatusResponse } from '@lobby/contract';
 import { BEAT_INTERVAL_MS, wibClock } from '@lobby/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import '../design/tokens.css';
 import { fetchLobbyContent, fetchLobbyStatus } from '../shared/api/lobby-api';
 import { usePoll } from '../shared/hooks/usePoll';
 import { TvErrorBoundary } from './recovery/TvErrorBoundary';
