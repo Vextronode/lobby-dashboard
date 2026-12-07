@@ -33,11 +33,12 @@ Sistem Dashboard Lobi terdiri dari dua komponen utama:
    cp deploy/.env.example deploy/.env
    nano deploy/.env
    ```
-   Isi konfigurasi berikut sesuai URL layanan desa:
+   Isi konfigurasi berikut sesuai alamat layanan desa. Tulis alamat utama aplikasi **tanpa `/api`**; alamat yang sama dipakai untuk mengambil data dan sebagai tautan "Aplikasi Desa" di halaman warga.
    ```env
-   SIGAP_BASE_URL=https://sigap.cibenda.desa.id/api
-   SID_BASE_URL=https://sid.cibenda.desa.id/api
-   CIMART_BASE_URL=https://cimart.cibenda.desa.id/api
+   SIGAP_BASE_URL=https://sigap.cibenda.desa.id
+   SID_BASE_URL=https://sid.cibenda.desa.id
+   CIMART_BASE_URL=https://cimart.cibenda.desa.id
+   LOBBY_PUBLIC_URL=https://lobby.cibenda.desa.id/
 
    # Konfigurasi Notifikasi Telegram (opsional)
    TELEGRAM_BOT_TOKEN=123456789:ABCdefGHIjklMNOpqrSTUvwxYZ
@@ -61,6 +62,20 @@ Sistem Dashboard Lobi terdiri dari dua komponen utama:
    curl -s http://localhost:8080/healthz
    # Respon yang diharapkan: {"ok":true}
    ```
+
+### Pindah domain (develop, staging, produksi)
+
+Semua domain ada di satu berkas, `deploy/.env`. Untuk pindah ke domain lain:
+
+1. Ubah `SIGAP_BASE_URL`, `SID_BASE_URL`, `CIMART_BASE_URL`, dan `LOBBY_PUBLIC_URL` di `deploy/.env`.
+2. Terapkan:
+   ```bash
+   cd /opt/lobby/deploy
+   docker compose up -d
+   ```
+3. Cek `curl -s http://localhost:8080/api/lobby/meta`: setiap modul harus berstatus `ok` setelah satu siklus sinkron.
+
+Data terakhir dari domain lama tersimpan di volume `lobby-data` dan tetap tampil (dengan label waktu) sampai sinkron pertama dari domain baru berhasil. Jika data lama tidak boleh tampil sama sekali, hapus volume terlebih dahulu: `docker compose down && docker volume rm lobby-data && docker compose up -d`.
 
 ---
 

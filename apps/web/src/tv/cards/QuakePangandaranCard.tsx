@@ -96,7 +96,7 @@ export function QuakePangandaranCard({ module, serverTimeMs }: QuakePangandaranC
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
             <div className={styles.giantMetric}>M {data.magnitude.toFixed(1)}</div>
             {data.potential ? (
-              <div className={styles.badgeSuccess}>
+              <div className={styles.categoryBadge}>
                 <span>{data.potential}</span>
               </div>
             ) : null}
@@ -111,9 +111,6 @@ export function QuakePangandaranCard({ module, serverTimeMs }: QuakePangandaranC
             }}
           >
             {data.location}
-          </div>
-          <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-            Pusat gempa terdeteksi oleh stasiun geofisika pesisir selatan Jawa Barat
           </div>
         </div>
 
@@ -165,17 +162,11 @@ export function QuakePangandaranCard({ module, serverTimeMs }: QuakePangandaranC
             <div className={styles.metricBoxValue} style={{ fontSize: '18px' }}>
               {data.distance_to_village_km.toString()} km
             </div>
-            <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-              Radius pantauan aman
-            </div>
           </div>
           <div className={styles.metricBox}>
             <div className={styles.metricBoxLabel}>Kedalaman Gempa</div>
             <div className={styles.metricBoxValue} style={{ fontSize: '18px' }}>
               {data.depth}
-            </div>
-            <div style={{ fontSize: '10px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-              Gempa tektonik dangkal
             </div>
           </div>
           <div className={styles.metricBox}>
@@ -192,33 +183,6 @@ export function QuakePangandaranCard({ module, serverTimeMs }: QuakePangandaranC
               {isOlderThan24h ? copy.quakePangandaran.olderThan24h : timeText}
             </div>
           </div>
-          <div className={styles.metricBox}>
-            <div className={styles.metricBoxLabel}>Status Evakuasi</div>
-            <div
-              style={{
-                fontSize: '13px',
-                fontWeight: 700,
-                color: '#059669',
-                marginTop: '4px',
-                lineHeight: 1.3,
-              }}
-            >
-              Kondusif & Aman
-            </div>
-          </div>
-        </div>
-
-        <div
-          style={{
-            backgroundColor: 'var(--color-bg-surface-elevated)',
-            border: '1px solid var(--color-border)',
-            borderRadius: 'var(--radius-sm)',
-            padding: '8px 12px',
-            fontSize: '11px',
-            color: 'var(--color-text-secondary)',
-          }}
-        >
-          Jalur Evakuasi Utama: Lapang Karanganyar & Balai Desa Cibenda.
         </div>
       </div>
     </div>

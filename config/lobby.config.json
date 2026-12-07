@@ -1,6 +1,5 @@
 {
   "village_code": "3218032001",
-  "public_url": "https://lobby.example.id/",
   "modules": {
     "status": { "interval_s": 60, "max_age_s": 86400, "max_backoff_s": 120 },
     "quake_pangandaran": { "interval_s": 60, "max_age_s": 86400, "max_backoff_s": 900 },
@@ -49,9 +48,9 @@
     "Pantau informasi resmi dari SIGAP dan perangkat desa, jangan mudah percaya kabar berantai."
   ],
   "app_links": [
-    { "id": "sigap", "label": "Buka SIGAP", "url": "https://sigap.example.id/" },
-    { "id": "sid", "label": "Ajukan Surat (SID)", "url": "https://sid.example.id/" },
-    { "id": "cimart", "label": "Belanja di CiMart", "url": "https://cimart.example.id/" }
+    { "id": "sigap", "label": "Buka SIGAP" },
+    { "id": "sid", "label": "Ajukan Surat (SID)" },
+    { "id": "cimart", "label": "Belanja di CiMart" }
   ],
   "operating_hours": { "start": "07:00", "end": "16:00", "days": [1, 2, 3, 4, 5] },
   "devices": ["tv-lobby-1"]

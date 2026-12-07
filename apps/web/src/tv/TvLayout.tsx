@@ -43,10 +43,6 @@ export function TvLayout({ status, content, serverTimeOffsetMs }: TvLayoutProps)
         </div>
 
         <div className={styles.clockArea}>
-          <div className={styles.liveBadge}>
-            <span className={styles.liveDot} />
-            <span>Siaran Langsung</span>
-          </div>
           <div className={styles.clockContent}>
             <div className={styles.clockTime}>{formatWibTime(clockDate)} WIB</div>
             <div className={styles.clockDate}>{formatWibDateId(clockDate)}</div>

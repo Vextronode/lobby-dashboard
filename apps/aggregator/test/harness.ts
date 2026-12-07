@@ -6,7 +6,7 @@ import { createMockApp } from '@lobby/mock-upstream/app';
 import type { Scenario } from '@lobby/mock-upstream/scenarios';
 import { createAggregator, type Aggregator } from '../src/aggregator';
 import type { LobbyConfig } from '../src/config/config-schema';
-import { parseConfig, parseEnv } from '../src/config/load-config';
+import { parseConfig, parseEnv, resolveConfig } from '../src/config/load-config';
 import type { Env } from '../src/config/env-schema';
 import type { Notifier } from '../src/notify/notifier';
 import { createLogger } from '../src/observability/logger';
@@ -19,10 +19,19 @@ const CONFIG_PATH = fileURLToPath(new URL('../../../config/lobby.config.json', i
 
 export const silentLogger = createLogger({ level: 'silent' });
 
+export const TEST_PUBLIC_URL = 'http://lobby.test/';
+
 export function testConfig(change: (config: LobbyConfig) => LobbyConfig = (c) => c): LobbyConfig {
   const parsed = parseConfig(JSON.parse(readFileSync(CONFIG_PATH, 'utf8')), 'test');
   if (!parsed.ok) throw new Error(parsed.message);
-  return change(parsed.value);
+  return change(
+    resolveConfig(parsed.value, {
+      SIGAP_BASE_URL: `${MOCK_ORIGIN}/sigap`,
+      SID_BASE_URL: `${MOCK_ORIGIN}/sid`,
+      CIMART_BASE_URL: `${MOCK_ORIGIN}/cimart`,
+      LOBBY_PUBLIC_URL: TEST_PUBLIC_URL,
+    }),
+  );
 }
 
 export function testEnv(dataDir: string, overrides: Record<string, string> = {}): Env {
@@ -30,6 +39,7 @@ export function testEnv(dataDir: string, overrides: Record<string, string> = {})
     SIGAP_BASE_URL: `${MOCK_ORIGIN}/sigap`,
     SID_BASE_URL: `${MOCK_ORIGIN}/sid`,
     CIMART_BASE_URL: `${MOCK_ORIGIN}/cimart`,
+    LOBBY_PUBLIC_URL: TEST_PUBLIC_URL,
     DATA_DIR: dataDir,
     BUILD_ID: 'test-build',
     ...overrides,

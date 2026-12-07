@@ -68,7 +68,6 @@ export function CitizenProfileCard({ module }: CitizenProfileCardProps) {
         <div className={styles.cardHeaderLeft}>
           <span className={styles.categoryBadge}>Profil Warga</span>
         </div>
-        <span className={styles.cardHeaderMeta}>Data Agregat SID Terverifikasi</span>
       </div>
 
       <div
@@ -155,23 +154,6 @@ export function CitizenProfileCard({ module }: CitizenProfileCardProps) {
                   );
                 })}
               </div>
-            </div>
-
-            <div
-              style={{
-                marginTop: '10px',
-                paddingTop: '8px',
-                borderTop: '1px solid var(--color-border-subtle)',
-                fontSize: '11px',
-                color: 'var(--color-text-secondary)',
-                display: 'flex',
-                justifyContent: 'space-between',
-              }}
-            >
-              <span>Usia Produktif (15-64 th): 68%</span>
-              <span style={{ color: 'var(--color-text-accent)', fontWeight: 700 }}>
-                Rasio Beban Ketergantungan Rendah
-              </span>
             </div>
           </div>
 
@@ -294,16 +276,6 @@ export function CitizenProfileCard({ module }: CitizenProfileCardProps) {
               otomatis.
             </div>
           </div>
-        </div>
-
-        <div className={styles.advisoryBanner} style={{ marginTop: '10px' }}>
-          <span>
-            Sistem Informasi Desa (SID) terintegrasi dengan basis data kependudukan Kabupaten
-            Pangandaran.
-          </span>
-          <span style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>
-            Status Data: Aktif & Valid
-          </span>
         </div>
       </div>
     </div>
