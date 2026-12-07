@@ -5,6 +5,7 @@ import logoUrl from '../assets/logo-kab-pangandaran.png';
 import styles from '../design/tv.module.css';
 import { QrCode } from '../shared/components/QrCode';
 import { copy } from '../shared/copy/id';
+import { isAlertLevel } from '../shared/status-display';
 import { PopulationCard } from './cards/PopulationCard';
 import { QuakePangandaranCard } from './cards/QuakePangandaranCard';
 import { StatusCard } from './cards/StatusCard';
@@ -31,7 +32,7 @@ export function TvLayout({ status, content, serverTimeOffsetMs }: TvLayoutProps)
 
   const modules = content?.modules;
   const level = status.status.display.level;
-  const isAlert = level === 'YELLOW' || level === 'ORANGE' || level === 'RED';
+  const isAlert = isAlertLevel(level);
   const publicUrl = content?.static.public_url ?? 'http://localhost:5173/';
 
   return (

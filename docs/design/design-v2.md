@@ -157,6 +157,11 @@ Teks baru atau berubah di mockup. Belum diubah di kode.
   - Usulan: catat di spec bahwa Layanan Surat, Profil Warga, Cuaca, CiMart, dan Gempa Terkini berbagi satu panel.
   - Aturan ketukan 15 detik dan "tanpa animasi panjang" tetap berlaku.
   - Keputusan (langkah 3): slide setiap topik dijejer berurutan dalam satu siklus panel (Surat → Profil → Cuaca → CiMart → Gempa), dan panel memakai `ketukan mod n` dengan n = jumlah semua slide (F10 R-2, R-4). Contoh data normal: 13 slide; CiMart fase 1 dengan 8 produk dan 7 gempa: 20 slide (±5 menit).
+- **Mobile (langkah 4):**
+  - Produk CiMart tetap berupa jalur geser manual seperti di F09 R-11, bukan grid. Mockup menampilkan grid 2 kolom. Jalur ini menampilkan 2 kartu di HP, 3 kartu di 600–899, dan 2 kartu di kolom kanan desktop.
+  - Ikon cuaca tetap ada (mockup tanpa ikon). Ikonnya sama dengan TV.
+  - Label suhu mengikuti F04 R-4: "Maks 30°C" dan "Peluang hujan 20%".
+  - Di bawah 360 px, judul turun ke 19 px dan suhu ke 23 px supaya tidak meluap.
 - **Ticker:** teks bergerak terus lebih dari 5 detik tanpa tombol jeda (R-39). Ini pengecualian kiosk: TV tidak punya input. Mobile tidak memakai ticker.
 
 ## 8. Keputusan

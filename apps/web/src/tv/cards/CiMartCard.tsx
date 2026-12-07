@@ -2,7 +2,8 @@ import type { LobbyCimart, ModuleEnvelope } from '@lobby/contract';
 import { useState } from 'react';
 import styles from '../../design/panels.module.css';
 import { copy } from '../../shared/copy/id';
-import { staleLabel, type TopicSlide } from './slide';
+import { staleLabel } from '../../shared/stale-label';
+import type { TopicSlide } from './slide';
 import { loadingSlide, sentenceSlide, SlideSentence } from './SlideSentence';
 
 type Product = LobbyCimart['featured_products'][number];

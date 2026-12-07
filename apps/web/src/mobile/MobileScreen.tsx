@@ -5,6 +5,8 @@ import styles from '../design/mobile.module.css';
 import { fetchLobbyContent, fetchLobbyStatus } from '../shared/api/lobby-api';
 import { copy } from '../shared/copy/id';
 import { usePoll } from '../shared/hooks/usePoll';
+import { staleLabel } from '../shared/stale-label';
+import { isAlertLevel } from '../shared/status-display';
 import { MobileAnnouncement } from './MobileAnnouncement';
 import { MobileAppLauncher } from './MobileAppLauncher';
 import { MobileCiMart } from './MobileCiMart';
@@ -109,8 +111,10 @@ export function MobileScreen() {
       ? formatWibTime(new Date(activeStatus.server_time))
       : null;
 
+  const isAlert = display ? isAlertLevel(display.level) : false;
+
   return (
-    <main className={styles.container}>
+    <main className={[styles.page, isAlert ? styles.alert : undefined].filter(Boolean).join(' ')}>
       {/* Header with Village Info & Refresh Button */}
       <MobileHeader
         onRefresh={handleManualRefresh}
@@ -118,43 +122,50 @@ export function MobileScreen() {
         lastUpdatedTime={lastUpdatedTime}
       />
 
-      {/* 1. Status / Layar Darurat Awas (F01, F02, AC-F02-6) */}
-      {display ? (
-        isAwas ? (
-          <MobileEmergencyBanner
-            reason={display.reason}
-            evacuationPoints={preparedness?.evacuation_points ?? []}
-            contacts={preparedness?.contacts ?? []}
+      <div className={styles.col}>
+        {/* 1. Status / Layar Darurat Awas (F01, F02, AC-F02-6) */}
+        {display ? (
+          isAwas ? (
+            <MobileEmergencyBanner
+              reason={display.reason}
+              evacuationPoints={preparedness?.evacuation_points ?? []}
+              contacts={preparedness?.contacts ?? []}
+            />
+          ) : (
+            <MobileStatusCard display={display} />
+          )
+        ) : null}
+
+        {/* 2. Cuaca 3 Hari & Gempa Pangandaran (F04, F05) */}
+        {activeContent && (
+          <MobileWeatherQuake
+            weatherModule={activeContent.modules.weather}
+            quakeModule={activeContent.modules.quake_pangandaran}
+            serverTimeMs={serverTimeMs}
           />
-        ) : (
-          <MobileStatusCard display={display} />
-        )
-      ) : null}
+        )}
 
-      {/* 2. Cuaca 3 Hari & Gempa Pangandaran (F04, F05) */}
-      {activeContent && (
-        <MobileWeatherQuake
-          weatherModule={activeContent.modules.weather}
-          quakeModule={activeContent.modules.quake_pangandaran}
-          serverTimeMs={serverTimeMs}
+        {/* 3. Satu Pengumuman Resmi Teratas (F03, F11 R-4; Hidden if none) */}
+        <MobileAnnouncement
+          announcement={topAnnouncement}
+          stale={activeContent ? staleLabel(activeContent.modules.sid_services) : undefined}
         />
-      )}
+      </div>
 
-      {/* 3. Satu Pengumuman Resmi Teratas (F03, F11 R-4; Hidden if none) */}
-      <MobileAnnouncement announcement={topAnnouncement} />
+      <div className={styles.col}>
+        {/* 4. Produk CiMart (F09) */}
+        {activeContent && <MobileCiMart cimartModule={activeContent.modules.cimart} />}
 
-      {/* 4. Produk CiMart (F09) */}
-      {activeContent && <MobileCiMart cimartModule={activeContent.modules.cimart} />}
-
-      {/* 5. Portal Akses 3 Aplikasi Desa (#aplikasi, F11 R-5, AC-F11-2) */}
-      {activeContent && <MobileAppLauncher appLinks={activeContent.static.app_links} />}
+        {/* 5. Portal Akses 3 Aplikasi Desa (#aplikasi, F11 R-5, AC-F11-2) */}
+        {activeContent && <MobileAppLauncher appLinks={activeContent.static.app_links} />}
+      </div>
 
       {/* Civic Footer */}
       <footer className={styles.footer}>
-        <p className={styles.footerText}>
+        <p>
           {copy.village.name} · {copy.village.subdistrict}
         </p>
-        <p className={styles.footerText}>{copy.village.kioskTitle}</p>
+        <p>{copy.village.kioskTitle}</p>
       </footer>
     </main>
   );

@@ -1,7 +1,9 @@
 import type { ModuleEnvelope, Quake, WeatherDay } from '@lobby/contract';
-import { formatWibTime } from '@lobby/core';
+import { formatWibDateTimeId } from '@lobby/core';
 import styles from '../design/mobile.module.css';
+import { WeatherIcon } from '../shared/components/WeatherIcon';
 import { copy } from '../shared/copy/id';
+import { staleLabel } from '../shared/stale-label';
 
 export interface MobileWeatherQuakeProps {
   readonly weatherModule: ModuleEnvelope<readonly WeatherDay[]>;
@@ -9,90 +11,10 @@ export interface MobileWeatherQuakeProps {
   readonly serverTimeMs?: number | undefined;
 }
 
-function WeatherIconSvg({ icon }: { readonly icon: string }) {
-  if (icon === 'sun') {
-    return (
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#eab308"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="5" />
-        <line x1="12" y1="1" x2="12" y2="3" />
-        <line x1="12" y1="21" x2="12" y2="23" />
-        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-        <line x1="1" y1="12" x2="3" y2="12" />
-        <line x1="21" y1="12" x2="23" y2="12" />
-        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-      </svg>
-    );
-  }
-  if (icon === 'rain' || icon === 'rain-heavy' || icon === 'drizzle') {
-    return (
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#3b82f6"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25" />
-        <line x1="8" y1="19" x2="8" y2="21" />
-        <line x1="12" y1="19" x2="12" y2="21" />
-        <line x1="16" y1="19" x2="16" y2="21" />
-      </svg>
-    );
-  }
-  if (icon === 'storm') {
-    return (
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#ef4444"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9" />
-        <polyline points="13 11 9 17 15 17 11 23" />
-      </svg>
-    );
-  }
-  // Default cloud / sun-cloud / fog
-  return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="#64748b"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
-    </svg>
-  );
-}
-
+const DAY_LABELS = [copy.weather.today, copy.weather.tomorrow, copy.weather.dayAfter] as const;
 const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
+/** Weather, all three days at once on mobile (F04 R-5), and the Pangandaran quake (F05). */
 export function MobileWeatherQuake({
   weatherModule,
   quakeModule,
@@ -100,75 +22,79 @@ export function MobileWeatherQuake({
 }: MobileWeatherQuakeProps) {
   const days = weatherModule.data ?? [];
   const isWeatherOk = weatherModule.state === 'ok' && days.length > 0;
-  const dayLabels = [copy.weather.today, copy.weather.tomorrow, copy.weather.dayAfter];
-
-  const quake = quakeModule.data;
-  const now =
-    serverTimeMs ?? (quakeModule.fetched_at ? new Date(quakeModule.fetched_at).getTime() : 0);
-  const isQuakeOlderThan24h =
-    quake?.updated_at && now > 0
-      ? now - new Date(quake.updated_at).getTime() > TWENTY_FOUR_HOURS_MS
-      : false;
+  // Weather never shows old data (K-A20), so only the quake can carry a stale label here.
+  const stale = staleLabel(quakeModule);
 
   return (
     <section className={styles.card}>
-      <div className={styles.cardHeader}>
-        <h2 className={styles.cardTitle}>{copy.mobile.weatherQuakeTitle}</h2>
-        <span className={styles.cardSubtitle}>Pesisir Pangandaran</span>
-      </div>
+      <div className={styles.cardIn}>
+        <div className={styles.cardHead}>
+          <h2 className={styles.cardTitle}>{copy.mobile.weatherQuakeTitle}</h2>
+          {stale && <span className={styles.meta}>{stale}</span>}
+        </div>
 
-      {/* Weather 3 Days */}
-      {isWeatherOk ? (
-        <div className={styles.weatherGrid}>
-          {days.slice(0, 3).map((day) => {
-            const label = dayLabels[day.day_offset] ?? day.date;
-            return (
-              <div key={day.date} className={styles.weatherCol}>
-                <span className={styles.weatherDayLabel}>{label}</span>
-                <div className={styles.weatherIconWrapper}>
-                  <WeatherIconSvg icon={day.icon} />
-                </div>
-                <span className={styles.weatherTemp}>
-                  {copy.weather.maxTemp(day.temperature_max_c)}
+        {weatherModule.state === 'loading' ? (
+          <p className={styles.text}>{copy.common.loading}</p>
+        ) : isWeatherOk ? (
+          <div className={styles.days}>
+            {days.map((day) => (
+              <div key={day.date} className={styles.day}>
+                <span className={styles.dayName}>{DAY_LABELS[day.day_offset]}</span>
+                <WeatherIcon icon={day.icon} size={32} />
+                <span className={styles.temp}>
+                  <small>Maks</small>
+                  {Math.round(day.temperature_max_c).toString()}°C
                 </span>
-                <span className={styles.weatherRain}>
+                <span className={styles.condition}>{day.condition}</span>
+                <span className={styles.rain}>
                   {copy.weather.rainProb(day.rain_probability_pct)}
                 </span>
               </div>
-            );
-          })}
-        </div>
-      ) : (
-        <p className={styles.cardSubtitle}>{copy.weather.staleOrUnavailable}</p>
-      )}
-
-      <div className={styles.quakeDivider} />
-
-      {/* Quake Pangandaran */}
-      <div className={styles.quakeBox}>
-        {quakeModule.state === 'unavailable' || (!quake && quakeModule.state !== 'ok') ? (
-          <p className={styles.cardSubtitle}>{copy.quakePangandaran.unavailable}</p>
-        ) : quake === null ? (
-          <p className={styles.cardSubtitle}>{copy.quakePangandaran.noImpact}</p>
-        ) : (
-          <div className={isQuakeOlderThan24h ? styles.quakeMuted : undefined}>
-            <div className={styles.quakeHeaderRow}>
-              <span className={styles.quakeMagnitude}>M {quake.magnitude.toFixed(1)}</span>
-              <span className={styles.quakeTag}>
-                {isQuakeOlderThan24h
-                  ? copy.quakePangandaran.olderThan24h
-                  : `${formatWibTime(new Date(quake.updated_at))} WIB`}
-              </span>
-            </div>
-            <div className={styles.quakeLocation}>{quake.location}</div>
-            <div className={styles.quakeDetailsRow}>
-              <span>{copy.quakePangandaran.distance(quake.distance_to_village_km)}</span>
-              <span>{copy.quakePangandaran.depth(quake.depth)}</span>
-              {quake.potential && <span>{quake.potential}</span>}
-            </div>
+            ))}
           </div>
+        ) : (
+          <p className={styles.text}>{copy.weather.staleOrUnavailable}</p>
         )}
+
+        <div className={styles.divider} />
+
+        <QuakeBlock module={quakeModule} serverTimeMs={serverTimeMs} />
       </div>
     </section>
+  );
+}
+
+function QuakeBlock({
+  module,
+  serverTimeMs,
+}: {
+  readonly module: ModuleEnvelope<Quake | null>;
+  readonly serverTimeMs?: number | undefined;
+}) {
+  const { state, data, fetched_at } = module;
+  if (state === 'loading') return <p className={styles.text}>{copy.common.loading}</p>;
+  if (state === 'unavailable') {
+    return <p className={styles.text}>{copy.quakePangandaran.unavailable}</p>;
+  }
+  // F05 R-6: `data: null` is a successful answer meaning no relevant quake.
+  if (data === null) return <p className={styles.text}>{copy.quakePangandaran.noImpact}</p>;
+
+  const eventTime = new Date(data.updated_at);
+  const now = serverTimeMs ?? (fetched_at ? new Date(fetched_at).getTime() : 0);
+  const isOlderThan24h = now > 0 && now - eventTime.getTime() > TWENTY_FOUR_HOURS_MS;
+
+  return (
+    <div className={[styles.quake, isOlderThan24h ? styles.aged : ''].filter(Boolean).join(' ')}>
+      <span className={styles.magnitude}>M {data.magnitude.toFixed(1)}</span>
+      <p className={styles.quakeLocation}>{data.location}</p>
+      <p className={styles.quakeLine}>
+        {copy.quakePangandaran.distance(data.distance_to_village_km)} ·{' '}
+        {copy.quakePangandaran.depth(data.depth)}
+      </p>
+      <p className={styles.quakeLine}>
+        {isOlderThan24h ? copy.quakePangandaran.olderThan24h : formatWibDateTimeId(eventTime)}
+      </p>
+      {data.potential && <p className={styles.quakeLocation}>{data.potential}</p>}
+    </div>
   );
 }

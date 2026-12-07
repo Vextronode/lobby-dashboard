@@ -2,7 +2,7 @@ import type { ModuleEnvelope, Quake } from '@lobby/contract';
 import { formatWibDateTimeId } from '@lobby/core';
 import styles from '../../design/panels.module.css';
 import { copy } from '../../shared/copy/id';
-import { staleLabel } from './slide';
+import { staleLabel } from '../../shared/stale-label';
 
 export interface QuakePangandaranCardProps {
   readonly module: ModuleEnvelope<Quake | null>;

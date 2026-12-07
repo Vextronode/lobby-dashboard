@@ -1,20 +1,12 @@
 import type { Level, StatusDisplay } from '@lobby/contract';
-import { formatWibTime } from '@lobby/core';
 import styles from '../../design/status.module.css';
 import { StatusIcon } from '../../shared/components/StatusIcon';
 import { copy } from '../../shared/copy/id';
+import { LEVEL_WORD, statusMessage, statusMeta } from '../../shared/status-display';
 
 export interface StatusCardProps {
   readonly display: StatusDisplay;
 }
-
-const LEVEL_WORD: Readonly<Record<Level, string>> = {
-  GREEN: copy.status.safe,
-  YELLOW: copy.status.waspada,
-  ORANGE: copy.status.siaga,
-  RED: copy.status.awas,
-  UNKNOWN: copy.status.dataNotCurrent,
-};
 
 const LEVEL_CLASS: Readonly<Record<Level, string | undefined>> = {
   GREEN: styles.good,
@@ -24,21 +16,10 @@ const LEVEL_CLASS: Readonly<Record<Level, string | undefined>> = {
   UNKNOWN: styles.unknown,
 };
 
-/** F01 R-8 fallback when SIGAP sends no description. Other levels show no fallback text. */
-function fallbackReason(level: Level): string {
-  if (level === 'GREEN') return copy.status.noActiveAlert;
-  if (level === 'UNKNOWN') return copy.status.unknown;
-  return '';
-}
-
 export function StatusCard({ display }: StatusCardProps) {
-  const { level, reason, stale_hold, last_updated_at } = display;
-  const message = reason || fallbackReason(level);
-  const time = last_updated_at ? formatWibTime(new Date(last_updated_at)) : '';
-
-  let meta = '';
-  if (stale_hold && time) meta = copy.status.staleNotice(time);
-  else if (time) meta = `Sinkronisasi: ${time} WIB`;
+  const { level } = display;
+  const message = statusMessage(display);
+  const meta = statusMeta(display);
 
   return (
     <section className={styles.card}>

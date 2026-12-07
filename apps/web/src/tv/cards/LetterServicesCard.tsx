@@ -2,7 +2,8 @@ import type { ModuleEnvelope, SidServices } from '@lobby/contract';
 import { formatDayMonthId, formatMonthId } from '@lobby/core';
 import styles from '../../design/panels.module.css';
 import { copy } from '../../shared/copy/id';
-import { cx, staleLabel, type TopicSlide } from './slide';
+import { staleLabel } from '../../shared/stale-label';
+import { cx, type TopicSlide } from './slide';
 import { loadingSlide, sentenceSlide } from './SlideSentence';
 
 type Letters = SidServices['letters'];

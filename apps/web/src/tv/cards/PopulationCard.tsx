@@ -2,7 +2,8 @@ import type { ModuleEnvelope, SidPopulation } from '@lobby/contract';
 import { formatWibDateId } from '@lobby/core';
 import styles from '../../design/panels.module.css';
 import { copy } from '../../shared/copy/id';
-import { cx, joinMeta, staleLabel } from './slide';
+import { staleLabel } from '../../shared/stale-label';
+import { cx, joinMeta } from './slide';
 
 export interface PopulationCardProps {
   readonly module: ModuleEnvelope<SidPopulation>;

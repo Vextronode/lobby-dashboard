@@ -11,24 +11,27 @@ export interface MobileAnnouncementProps {
       }
     | null
     | undefined;
+  /** "per HH.MM" while SID data is stale (F12 R-4). */
+  readonly stale?: string | undefined;
 }
 
-export function MobileAnnouncement({ announcement }: MobileAnnouncementProps) {
+export function MobileAnnouncement({ announcement, stale }: MobileAnnouncementProps) {
   // F11 R-4: If no active announcement exists, hide cleanly without leaving empty whitespace
   if (!announcement) {
     return null;
   }
 
-  const cardClasses = [styles.card, styles.announcementCard].filter(Boolean).join(' ');
-
   return (
-    <section className={cardClasses}>
-      <div className={styles.cardHeader}>
-        <h2 className={styles.cardTitle}>{copy.mobile.announcementTitle}</h2>
-      </div>
-      <p className={styles.announcementTitle}>{announcement.title}</p>
-      <div className={styles.announcementDate}>
-        {formatWibDateTimeId(new Date(announcement.published_at))}
+    <section className={styles.card}>
+      <div className={styles.cardIn}>
+        <div className={styles.cardHead}>
+          <h2 className={styles.cardTitle}>{copy.mobile.announcementTitle}</h2>
+          {stale && <span className={styles.meta}>{stale}</span>}
+        </div>
+        <p className={styles.announcementTitle}>{announcement.title}</p>
+        <span className={styles.meta}>
+          {formatWibDateTimeId(new Date(announcement.published_at))}
+        </span>
       </div>
     </section>
   );
