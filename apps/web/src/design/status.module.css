@@ -1,0 +1,88 @@
+/* Kartu Status TV (F01, desain v2). Blok warna = satu-satunya bidang warna besar di layar. */
+
+.card {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--surface);
+  border-radius: var(--r-lg);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 var(--s-5);
+  color: var(--on-status);
+  background-color: var(--icon-cut);
+}
+
+.good {
+  --icon-cut: var(--st-good);
+}
+
+.warning {
+  --icon-cut: var(--st-warning);
+}
+
+.serious {
+  --icon-cut: var(--st-serious);
+}
+
+.critical {
+  --icon-cut: var(--st-critical);
+}
+
+.unknown {
+  --icon-cut: var(--st-unknown);
+}
+
+.word {
+  font-size: var(--tv-fs-num);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* "Data tidak terkini" tidak muat satu baris di ukuran angka. */
+.unknown .word {
+  font-size: var(--tv-fs-title);
+  line-height: 1.05;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 18px var(--s-5);
+}
+
+.label {
+  margin: 0;
+  font-size: var(--tv-fs-meta);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.message {
+  margin: 0;
+  font-size: var(--tv-fs-lead);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink-1);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.meta {
+  margin: 0;
+  font-size: var(--tv-fs-meta);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}

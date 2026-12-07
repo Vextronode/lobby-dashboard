@@ -1,83 +1,56 @@
-import type { StatusDisplay } from '@lobby/contract';
+import type { Level, StatusDisplay } from '@lobby/contract';
 import { formatWibTime } from '@lobby/core';
-import styles from '../../design/cards.module.css';
+import styles from '../../design/status.module.css';
+import { StatusIcon } from '../../shared/components/StatusIcon';
 import { copy } from '../../shared/copy/id';
 
 export interface StatusCardProps {
   readonly display: StatusDisplay;
 }
 
+const LEVEL_WORD: Readonly<Record<Level, string>> = {
+  GREEN: copy.status.safe,
+  YELLOW: copy.status.waspada,
+  ORANGE: copy.status.siaga,
+  RED: copy.status.awas,
+  UNKNOWN: copy.status.dataNotCurrent,
+};
+
+const LEVEL_CLASS: Readonly<Record<Level, string | undefined>> = {
+  GREEN: styles.good,
+  YELLOW: styles.warning,
+  ORANGE: styles.serious,
+  RED: styles.critical,
+  UNKNOWN: styles.unknown,
+};
+
+/** F01 R-8 fallback when SIGAP sends no description. Other levels show no fallback text. */
+function fallbackReason(level: Level): string {
+  if (level === 'GREEN') return copy.status.noActiveAlert;
+  if (level === 'UNKNOWN') return copy.status.unknown;
+  return '';
+}
+
 export function StatusCard({ display }: StatusCardProps) {
   const { level, reason, stale_hold, last_updated_at } = display;
+  const message = reason || fallbackReason(level);
+  const time = last_updated_at ? formatWibTime(new Date(last_updated_at)) : '';
 
-  let levelClass: string;
-  let levelBadgeClass: string;
-  let levelText: string;
-
-  switch (level) {
-    case 'GREEN':
-      levelClass = styles.statusGreen ?? '';
-      levelBadgeClass = styles.statusLevelBadgeGreen ?? '';
-      levelText = copy.status.safe;
-      break;
-    case 'YELLOW':
-      levelClass = styles.statusYellow ?? '';
-      levelBadgeClass = styles.statusLevelBadgeYellow ?? '';
-      levelText = copy.status.waspada;
-      break;
-    case 'ORANGE':
-      levelClass = styles.statusOrange ?? '';
-      levelBadgeClass = styles.statusLevelBadgeOrange ?? '';
-      levelText = copy.status.siaga;
-      break;
-    case 'RED':
-      levelClass = styles.statusRed ?? '';
-      levelBadgeClass = styles.statusLevelBadgeRed ?? '';
-      levelText = copy.status.awas;
-      break;
-    case 'UNKNOWN':
-    default:
-      levelClass = styles.statusUnknown ?? '';
-      levelBadgeClass = styles.statusLevelBadgeUnknown ?? '';
-      levelText = copy.status.dataNotCurrent;
-      break;
-  }
-
-  const formattedTime = last_updated_at ? formatWibTime(new Date(last_updated_at)) : '';
-  const cardClassName = [styles.card, levelClass].filter(Boolean).join(' ');
-  const badgeClassName = [styles.statusLevelBadge, levelBadgeClass].filter(Boolean).join(' ');
+  let meta = '';
+  if (stale_hold && time) meta = copy.status.staleNotice(time);
+  else if (time) meta = `Sinkronisasi: ${time} WIB`;
 
   return (
-    <div className={cardClassName}>
-      <div className={styles.cardHeader}>
-        <div className={styles.cardHeaderLeft}>
-          <h2 className={styles.cardTitle}>{copy.status.cardTitle}</h2>
-        </div>
-        <div className={badgeClassName}>
-          <span>{levelText}</span>
-        </div>
+    <section className={styles.card}>
+      <div className={[styles.block, LEVEL_CLASS[level]].filter(Boolean).join(' ')}>
+        <StatusIcon level={level} size={40} />
+        <span className={styles.word}>{LEVEL_WORD[level]}</span>
       </div>
-
-      <div className={styles.cardBody}>
-        <div className={styles.statusGrid}>
-          <div className={styles.statusColCard}>
-            <span className={styles.statusColTitle}>Kondisi Pesisir & Wilayah</span>
-            <span className={styles.statusColText}>{reason || copy.status.noActiveAlert}</span>
-            {stale_hold && formattedTime && (
-              <span className={styles.statusNoticeText}>
-                {copy.status.staleNotice(formattedTime)}
-              </span>
-            )}
-          </div>
-
-          {formattedTime && (
-            <div className={styles.statusColCard}>
-              <span className={styles.statusColTitle}>Jaringan & Pemantauan</span>
-              <span className={styles.statusNoticeText}>Sinkronisasi: {formattedTime} WIB</span>
-            </div>
-          )}
-        </div>
+      <div className={styles.text}>
+        <h2 className={styles.label}>{copy.status.cardTitle}</h2>
+        {message && <p className={styles.message}>{message}</p>}
+        {meta && <p className={styles.meta}>{meta}</p>}
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,6 +1,7 @@
 import type { ContentResponse, StatusResponse } from '@lobby/contract';
 import { formatWibDateId, formatWibTime } from '@lobby/core';
 import { useEffect, useState } from 'react';
+import logoUrl from '../assets/logo-kab-pangandaran.png';
 import styles from '../design/tv.module.css';
 import { QrCode } from '../shared/components/QrCode';
 import { copy } from '../shared/copy/id';
@@ -29,24 +30,34 @@ export function TvLayout({ status, content, serverTimeOffsetMs }: TvLayoutProps)
   }, [serverTimeOffsetMs]);
 
   const modules = content?.modules;
+  const level = status.status.display.level;
+  const isAlert = level === 'YELLOW' || level === 'ORANGE' || level === 'RED';
   const publicUrl = content?.static.public_url ?? 'http://localhost:5173/';
 
   return (
-    <div className={styles.kioskRoot}>
+    <div
+      className={[styles.kioskRoot, isAlert ? styles.alert : undefined].filter(Boolean).join(' ')}
+      data-theme="dark"
+    >
       <header className={styles.header}>
         <div className={styles.brand}>
-          <span className={styles.brandBadge}>LOBBY</span>
+          <img
+            className={styles.logo}
+            src={logoUrl}
+            width={46}
+            height={46}
+            alt="Lambang Kabupaten Pangandaran"
+          />
           <div>
             <h1 className={styles.brandTitle}>{copy.village.name}</h1>
             <p className={styles.brandSubtitle}>{copy.village.subdistrict}</p>
           </div>
         </div>
 
-        <div className={styles.clockArea}>
-          <div className={styles.clockContent}>
-            <div className={styles.clockTime}>{formatWibTime(clockDate)} WIB</div>
-            <div className={styles.clockDate}>{formatWibDateId(clockDate)}</div>
-          </div>
+        <div className={styles.clock}>
+          <span className={styles.clockTime}>{formatWibTime(clockDate)}</span>
+          <span className={styles.clockZone}>WIB</span>
+          <span className={styles.clockDate}>{formatWibDateId(clockDate)}</span>
         </div>
       </header>
 
@@ -75,9 +86,9 @@ export function TvLayout({ status, content, serverTimeOffsetMs }: TvLayoutProps)
           <TickerBar status={status} content={content} />
         </div>
         <aside className={styles.qrWidget} aria-label="Kode QR Papan Informasi">
-          <QrCode value={publicUrl} size={34} />
-          <div className={styles.qrText}>
-            <span>{copy.common.scanQrLabel}</span>
+          <p className={styles.qrText}>{copy.common.scanQrLabel}</p>
+          <div className={styles.qrCode}>
+            <QrCode value={publicUrl} size={60} />
           </div>
         </aside>
       </footer>
