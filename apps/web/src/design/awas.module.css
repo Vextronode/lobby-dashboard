@@ -1,8 +1,8 @@
 .awasContainer {
-  width: var(--tv-width);
-  height: var(--tv-height);
-  max-width: var(--tv-width);
-  max-height: var(--tv-height);
+  width: 1280px;
+  height: 720px;
+  max-width: 1280px;
+  max-height: 720px;
   background-color: #5c0d0d;
   color: #fff;
   display: flex;
@@ -13,7 +13,7 @@
 }
 
 .awasHeader {
-  padding: var(--space-xl);
+  padding: 20px;
   background-color: #7f1d1d;
   border-bottom: 2px solid #ef4444;
 }
@@ -21,11 +21,11 @@
 .awasBadge {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--s-2);
   background-color: #ef4444;
   color: #fff;
   padding: 6px 16px;
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
   font-size: 20px;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -35,7 +35,7 @@
 .awasTitle {
   font-size: 32px;
   font-weight: 800;
-  margin: var(--space-sm) 0 4px 0;
+  margin: var(--s-2) 0 4px 0;
   color: #fff;
 }
 
@@ -49,16 +49,16 @@
   flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-xl);
-  padding: var(--space-xl);
+  gap: 20px;
+  padding: 20px;
   overflow: hidden;
 }
 
 .sectionBox {
   background-color: rgba(0, 0, 0, 0.25);
   border: 1px solid #991b1b;
-  border-radius: var(--radius-md);
-  padding: var(--space-lg);
+  border-radius: 10px;
+  padding: var(--s-4);
   display: flex;
   flex-direction: column;
 }
@@ -70,21 +70,21 @@
   letter-spacing: 0.05em;
   color: #fca5a5;
   margin-top: 0;
-  margin-bottom: var(--space-md);
-  padding-bottom: var(--space-xs);
+  margin-bottom: var(--s-3);
+  padding-bottom: var(--s-1);
   border-bottom: 1px solid #7f1d1d;
 }
 
 .itemList {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--s-3);
 }
 
 .itemCard {
   background-color: rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-sm);
-  padding: var(--space-md);
+  border-radius: 6px;
+  padding: var(--s-3);
 }
 
 .itemName {

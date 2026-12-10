@@ -1,58 +1,39 @@
-import type { StatusDisplay } from '@lobby/contract';
+import type { Level, StatusDisplay } from '@lobby/contract';
 import styles from '../design/mobile.module.css';
+import { StatusIcon } from '../shared/components/StatusIcon';
 import { copy } from '../shared/copy/id';
+import { LEVEL_WORD, statusMessage, statusMeta } from '../shared/status-display';
 
 export interface MobileStatusCardProps {
   readonly display: StatusDisplay;
 }
 
+const LEVEL_CLASS: Readonly<Record<Level, string | undefined>> = {
+  GREEN: styles.good,
+  YELLOW: styles.warning,
+  ORANGE: styles.serious,
+  RED: styles.critical,
+  UNKNOWN: styles.unknown,
+};
+
+/** Status (F01): same word, fallback, and time rules as the TV card. */
 export function MobileStatusCard({ display }: MobileStatusCardProps) {
-  const { level, reason, notice, stale_hold } = display;
-
-  const badgeClass =
-    level === 'GREEN'
-      ? styles.statusBadgeGreen
-      : level === 'YELLOW'
-        ? styles.statusBadgeYellow
-        : level === 'ORANGE'
-          ? styles.statusBadgeOrange
-          : styles.statusBadgeUnknown;
-
-  const cardClass =
-    level === 'GREEN'
-      ? styles.statusCardGreen
-      : level === 'YELLOW'
-        ? styles.statusCardYellow
-        : level === 'ORANGE'
-          ? styles.statusCardOrange
-          : styles.statusCardUnknown;
-
-  const label =
-    level === 'GREEN'
-      ? copy.status.safe
-      : level === 'YELLOW'
-        ? copy.status.waspada
-        : level === 'ORANGE'
-          ? copy.status.siaga
-          : level === 'RED'
-            ? copy.status.awas
-            : copy.status.unknown;
-
-  const badgeClasses = [styles.statusBadge, badgeClass].filter(Boolean).join(' ');
-  const cardClasses = [styles.card, styles.statusCard, cardClass].filter(Boolean).join(' ');
+  const { level, notice } = display;
+  const message = statusMessage(display);
+  const meta = statusMeta(display);
 
   return (
-    <section className={cardClasses}>
-      <div className={styles.cardHeader}>
-        <h2 className={styles.cardTitle}>{copy.status.cardTitle}</h2>
-        <span className={badgeClasses}>{label}</span>
+    <section className={styles.card}>
+      <div className={[styles.statusBlock, LEVEL_CLASS[level]].filter(Boolean).join(' ')}>
+        <StatusIcon level={level} size={32} />
+        <span className={styles.statusWord}>{LEVEL_WORD[level]}</span>
       </div>
-
-      <p className={styles.statusReason}>{reason || copy.status.noActiveAlert}</p>
-
-      {stale_hold && <div className={styles.statusNotice}>{copy.status.dataNotCurrent}</div>}
-
-      {notice && <div className={styles.statusNotice}>{notice.text}</div>}
+      <div className={styles.cardIn}>
+        <h2 className={styles.statusLabel}>{copy.status.cardTitle}</h2>
+        {message && <p className={styles.statusMessage}>{message}</p>}
+        {notice && <p className={styles.statusNotice}>{notice.text}</p>}
+        {meta && <p className={styles.meta}>{meta}</p>}
+      </div>
     </section>
   );
 }

@@ -1,7 +1,8 @@
 import type { ModuleEnvelope, SidPopulation, SidPopulationPublished } from '@lobby/contract';
 import styles from '../../design/panels.module.css';
 import { copy } from '../../shared/copy/id';
-import { cx, staleLabel, type TopicSlide } from './slide';
+import { staleLabel } from '../../shared/stale-label';
+import { cx, type TopicSlide } from './slide';
 import { loadingSlide, sentenceSlide } from './SlideSentence';
 
 /** A masked count (F07 R-5) is shown as "<10" (AC-F07-8). */

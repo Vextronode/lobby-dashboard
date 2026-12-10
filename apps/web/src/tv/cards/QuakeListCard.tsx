@@ -2,7 +2,8 @@ import type { ModuleEnvelope, QuakeList } from '@lobby/contract';
 import { formatDayMonthId, formatWibTime, paginate, wibDateString } from '@lobby/core';
 import styles from '../../design/panels.module.css';
 import { copy } from '../../shared/copy/id';
-import { joinMeta, staleLabel, type TopicSlide } from './slide';
+import { staleLabel } from '../../shared/stale-label';
+import { joinMeta, type TopicSlide } from './slide';
 import { loadingSlide, sentenceSlide } from './SlideSentence';
 
 type QuakeItem = QuakeList['items'][number];

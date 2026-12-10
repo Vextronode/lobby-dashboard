@@ -1,98 +1,92 @@
-/* Mobile Portal Stylesheet (F11, Antislop compliant) */
+/*
+ * Halaman warga `/` (F11), desain v2. Tema mengikuti HP (prefers-color-scheme, lihat tokens.css).
+ * Tiga keadaan: < 600 satu kolom; 600–899 satu kolom maks 640; ≥ 900 dua kolom maks 1040.
+ */
 
-.container {
-  width: 100%;
-  max-width: 480px;
-  margin: 0 auto;
-  min-height: 100vh;
-  padding: 16px 14px 40px;
+.page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  overflow-x: hidden;
-  box-sizing: border-box;
+  gap: var(--s-3);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--s-4) 14px var(--s-6);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  color: var(--ink-1);
+  background-color: var(--canvas);
 }
 
-/* Header */
+/* Di bawah 900 kolom pembungkus tidak membentuk kotak: kartu tetap satu urutan. */
+.col {
+  display: contents;
+}
+
+/* ---------- Header ---------- */
+
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  background-color: var(--color-bg-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  gap: var(--s-3);
+  padding: var(--s-1) 2px var(--s-2);
 }
 
 .brand {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: var(--s-3);
   min-width: 0;
 }
 
+.logo {
+  flex: none;
+  display: block;
+}
+
 .brandTitle {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--color-text-primary);
   margin: 0;
-  line-height: 1.25;
+  font-size: 23px;
+  line-height: 1.15;
+  color: var(--brand);
+}
+
+/* Waspada, Siaga, Awas: oranye hanya untuk status. */
+.alert .brandTitle {
+  color: var(--ink-1);
 }
 
 .brandSubtitle {
-  font-size: 11px;
-  color: var(--color-text-secondary);
   margin: 0;
-  line-height: 1.3;
+  font-size: var(--fs-meta);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
 }
 
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-/* Tap target >= 48x48px */
 .refreshButton {
-  min-width: 48px;
-  min-height: 48px;
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background-color: var(--color-bg-surface-elevated);
-  color: var(--color-text-primary);
-  font-size: 13px;
-  font-weight: 600;
   display: inline-flex;
+  flex: none;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding: 0 var(--s-4);
+  font: 700 var(--fs-body) var(--font-sans);
+  color: var(--ink-1);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
   cursor: pointer;
-  touch-action: manipulation;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.refreshButton:hover:not(:disabled) {
-  background-color: var(--color-bg-subtle);
-  border-color: #cbd5e1;
 }
 
 .refreshButton:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  cursor: progress;
 }
 
 .refreshSpinner {
   display: inline-block;
   width: 14px;
   height: 14px;
-  border: 2px solid var(--color-border);
-  border-top-color: var(--color-text-accent);
+  border: 2px solid var(--line);
+  border-top-color: var(--ink-1);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -103,567 +97,506 @@
   }
 }
 
-/* General Card Layout */
-.card {
-  background-color: var(--color-bg-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  overflow: hidden;
+@media (prefers-reduced-motion: reduce) {
+  .refreshSpinner {
+    animation: none;
+  }
 }
 
-.cardHeader {
+/* Fokus keyboard selalu terlihat, di semua tema. */
+.refreshButton:focus-visible,
+.productItem:focus-visible,
+.appCard:focus-visible,
+.contactButton:focus-visible {
+  outline: 3px solid var(--ink-1);
+  outline-offset: 2px;
+}
+
+/* ---------- Kartu ---------- */
+
+.card {
+  overflow: hidden;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.cardIn {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--s-4);
+}
+
+.cardHead {
+  display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--s-3);
 }
 
 .cardTitle {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-text-primary);
   margin: 0;
-  letter-spacing: -0.01em;
+  font-size: var(--fs-title);
+  line-height: 1.25;
 }
 
-.cardSubtitle {
-  font-size: 12px;
-  color: var(--color-text-secondary);
+.meta {
+  flex: none;
   margin: 0;
+  font-size: var(--fs-meta);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Emergency Red Banner (F02 on Mobile) */
-.emergencyBanner {
-  background-color: #fef2f2;
-  border: 2px solid #ef4444;
-  border-radius: var(--radius-md);
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.15);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+.text {
+  margin: 0;
+  color: var(--ink-2);
 }
 
-.emergencyHeader {
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Status (F01) ---------- */
+
+.statusBlock {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--s-3);
+  padding: 14px var(--s-4);
+  color: var(--on-status);
+  background-color: var(--icon-cut);
 }
 
-.emergencyBadge {
-  background-color: #dc2626;
-  color: #ffffff;
-  font-size: 12px;
+.good {
+  --icon-cut: var(--st-good);
+}
+
+.warning {
+  --icon-cut: var(--st-warning);
+}
+
+.serious {
+  --icon-cut: var(--st-serious);
+}
+
+.critical {
+  --icon-cut: var(--st-critical);
+}
+
+.unknown {
+  --icon-cut: var(--st-unknown);
+}
+
+.statusWord {
+  font-size: var(--fs-hero);
   font-weight: 800;
-  letter-spacing: 0.06em;
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  text-transform: uppercase;
-  flex-shrink: 0;
+  line-height: 1;
 }
 
-.emergencyTitle {
-  font-size: 16px;
-  font-weight: 700;
-  color: #991b1b;
+.statusLabel {
   margin: 0;
+  font-size: var(--fs-meta);
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+.statusMessage {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
   line-height: 1.3;
 }
 
-.emergencyReason {
-  font-size: 13px;
-  color: #7f1d1d;
+.statusNotice {
   margin: 0;
-  line-height: 1.4;
+  font-size: var(--fs-body);
+  color: var(--ink-2);
 }
 
-.emergencySection {
+/* ---------- Cuaca & gempa (F04, F05) ---------- */
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+
+.day {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--s-1);
+  padding: 10px;
+  color: var(--ink-2);
+  background-color: var(--surface-2);
+  border-radius: var(--r-md);
 }
 
-.emergencySectionTitle {
-  font-size: 12px;
+.dayName {
+  font-size: var(--fs-meta);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #991b1b;
+}
+
+.temp {
+  font-size: var(--fs-num);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.temp small {
+  display: block;
+  margin-bottom: 2px;
+  font-size: var(--fs-meta);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.condition {
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink-1);
+}
+
+.rain {
+  font-size: var(--fs-meta);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.divider {
+  height: 1px;
+  background-color: var(--line);
+}
+
+.quake {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.magnitude {
+  font-size: var(--fs-num);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.quakeLine {
   margin: 0;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.quakeLocation {
+  margin: 0;
+}
+
+/* Gempa > 24 jam: kontras diturunkan (F05 R-5); ink-2 tetap ≥ 4.5:1. */
+.aged .magnitude,
+.aged .quakeLocation {
+  color: var(--ink-2);
+}
+
+/* ---------- Pengumuman ---------- */
+
+.announcementTitle {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* ---------- CiMart (F09 R-11: geser manual) ---------- */
+
+.productStrip {
+  display: grid;
+  grid-auto-columns: calc((100% - var(--s-2)) / 2);
+  grid-auto-flow: column;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0 0 var(--s-1);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+}
+
+.productStrip > li {
+  scroll-snap-align: start;
+}
+
+.productItem {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  color: var(--ink-1);
+  text-decoration: none;
+  background-color: var(--surface-2);
+  border-radius: var(--r-md);
+}
+
+.productPhoto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background-color: var(--line);
+}
+
+.productPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  padding: var(--s-2);
+  font-size: var(--fs-meta);
+  text-align: center;
+  color: var(--ink-2);
+  background-color: var(--line);
+}
+
+.productInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+}
+
+.productName {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-body);
+  line-height: 1.3;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.productPrice {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.productStore {
+  font-size: var(--fs-meta);
+  color: var(--ink-3);
+}
+
+.phase0Title {
+  margin: 0;
+  font-size: var(--fs-title);
+}
+
+.phase0Cta {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* ---------- Portal aplikasi (F11 R-5) ---------- */
+
+.appList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.appCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 56px;
+  padding: 10px 14px;
+  color: var(--ink-1);
+  text-decoration: none;
+  background-color: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.appCardLabel {
+  display: block;
+  font-weight: 700;
+}
+
+.appCardDesc {
+  font-size: var(--fs-meta);
+  color: var(--ink-2);
+}
+
+.appCardArrow {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--ink-1);
+}
+
+/* ---------- Awas (F02) ---------- */
+
+.emergencyHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: 14px var(--s-4);
+  color: var(--on-status);
+  background-color: var(--st-critical);
+}
+
+.emergencyBadge {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-body);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.emergencyTitle {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: 1.3;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--fs-body);
 }
 
 .evacList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .evacItem {
-  background-color: #ffffff;
-  border: 1px solid #fecaca;
-  border-radius: var(--radius-sm);
-  padding: 8px 12px;
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.evacItem:last-child {
+  border-bottom: 0;
 }
 
 .evacName {
-  font-size: 13px;
-  font-weight: 600;
-  color: #111827;
+  font-weight: 700;
 }
 
 .evacAddress {
-  font-size: 11px;
-  color: #4b5563;
-  margin-top: 2px;
+  font-size: var(--fs-meta);
+  color: var(--ink-2);
 }
 
 .contactGrid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
+  gap: var(--s-2);
 }
 
-/* Tap target >= 48px for emergency contacts */
 .contactButton {
-  min-height: 48px;
-  padding: 10px 14px;
-  background-color: #dc2626;
-  color: #ffffff;
-  border-radius: var(--radius-sm);
-  text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  touch-action: manipulation;
-  transition: background-color 0.15s ease;
-}
-
-.contactButton:hover {
-  background-color: #b91c1c;
+  gap: var(--s-3);
+  min-height: 56px;
+  padding: 10px 14px;
+  font-weight: 700;
+  color: var(--ink-1);
+  text-decoration: none;
+  background-color: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
 }
 
 .contactNumber {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  background-color: rgba(255, 255, 255, 0.2);
-  padding: 3px 8px;
-  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Status Card (Non-Awas) */
-.statusCard {
-  border-left: 4px solid var(--color-border);
-}
+/* ---------- Footer ---------- */
 
-.statusCardGreen {
-  border-left-color: var(--color-status-green);
-  background: linear-gradient(to right, var(--color-status-green-bg), var(--color-bg-surface));
-}
-
-.statusCardYellow {
-  border-left-color: var(--color-status-yellow);
-  background: linear-gradient(to right, var(--color-status-yellow-bg), var(--color-bg-surface));
-}
-
-.statusCardOrange {
-  border-left-color: var(--color-status-orange);
-  background: linear-gradient(to right, var(--color-status-orange-bg), var(--color-bg-surface));
-}
-
-.statusCardUnknown {
-  border-left-color: var(--color-status-unknown);
-  background: linear-gradient(to right, var(--color-status-unknown-bg), var(--color-bg-surface));
-}
-
-.statusBadge {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.statusBadgeGreen {
-  background-color: var(--color-status-green-bg);
-  color: var(--color-status-green);
-  border: 1px solid var(--color-status-green-border);
-}
-
-.statusBadgeYellow {
-  background-color: var(--color-status-yellow-bg);
-  color: var(--color-status-yellow);
-  border: 1px solid var(--color-status-yellow-border);
-}
-
-.statusBadgeOrange {
-  background-color: var(--color-status-orange-bg);
-  color: var(--color-status-orange);
-  border: 1px solid var(--color-status-orange-border);
-}
-
-.statusBadgeUnknown {
-  background-color: var(--color-status-unknown-bg);
-  color: var(--color-status-unknown);
-  border: 1px solid var(--color-status-unknown-border);
-}
-
-.statusReason {
-  font-size: 13px;
-  color: var(--color-text-secondary);
-  line-height: 1.4;
-  margin: 0;
-}
-
-.statusNotice {
-  font-size: 12px;
-  background-color: #fffbeb;
-  border: 1px solid #fde68a;
-  color: #92400e;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
-  margin-top: 4px;
-}
-
-/* Weather & Quake Combined Section */
-.weatherGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.weatherCol {
-  background-color: var(--color-bg-surface-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 10px 6px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 4px;
-}
-
-.weatherDayLabel {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-}
-
-.weatherIconWrapper {
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-accent);
-  margin: 2px 0;
-}
-
-.weatherTemp {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-}
-
-.weatherRain {
-  font-size: 10px;
-  color: var(--color-text-muted);
-}
-
-.quakeDivider {
-  height: 1px;
-  background-color: var(--color-border);
-  margin: 4px 0;
-}
-
-.quakeBox {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.quakeHeaderRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.quakeMagnitude {
-  font-size: 20px;
-  font-weight: 800;
-  color: #0f172a;
-  letter-spacing: -0.02em;
-}
-
-.quakeTag {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
-  background-color: var(--color-bg-badge-blue);
-  color: var(--color-text-accent);
-  border: 1px solid #bfdbfe;
-}
-
-.quakeLocation {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  line-height: 1.3;
-}
-
-.quakeDetailsRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  font-size: 11px;
-  color: var(--color-text-secondary);
-}
-
-.quakeMuted {
-  opacity: 0.65;
-}
-
-/* Announcement Card (1 Top Announcement) */
-.announcementCard {
-  border-left: 4px solid var(--color-text-accent);
-}
-
-.announcementTitle {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  line-height: 1.4;
-  margin: 0;
-}
-
-.announcementDate {
-  font-size: 11px;
-  color: var(--color-text-muted);
-  margin-top: 4px;
-}
-
-/* CiMart Horizontal Strip */
-.productStrip {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  scroll-snap-type: x mandatory;
-  padding-bottom: 6px;
-  margin: 0 -16px;
-  padding-left: 16px;
-  padding-right: 16px;
-}
-
-/* Tap target >= 48px */
-.productItem {
-  flex: 0 0 170px;
-  scroll-snap-align: start;
-  background-color: var(--color-bg-surface-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  text-decoration: none;
-  display: flex;
-  flex-direction: column;
-  min-height: 180px;
-  touch-action: manipulation;
-  transition:
-    transform 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.productItem:hover {
-  border-color: #cbd5e1;
-  transform: translateY(-2px);
-}
-
-.productThumb {
-  width: 100%;
-  height: 100px;
-  object-fit: cover;
-  background-color: #e2e8f0;
-}
-
-.productThumbPlaceholder {
-  width: 100%;
-  height: 100px;
-  background-color: #f1f5f9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  color: var(--color-text-muted);
-}
-
-.productInfo {
-  padding: 8px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  flex: 1;
-  justify-content: space-between;
-}
-
-.productName {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-  line-height: 1.3;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.productPrice {
-  font-size: 13px;
-  font-weight: 700;
-  color: #15803d;
-  margin: 2px 0 0;
-}
-
-.productStore {
-  font-size: 10px;
-  color: var(--color-text-muted);
-}
-
-.phase0Box {
-  background-color: var(--color-bg-surface-elevated);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.phase0Headline {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-  margin: 0;
-}
-
-.phase0Text {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  line-height: 1.4;
-  margin: 0;
-}
-
-/* App Launcher Section (#aplikasi) */
-.appList {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-/* Tap target >= 48px */
-.appCard {
-  min-height: 60px;
-  padding: 12px 14px;
-  background-color: var(--color-bg-surface-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  touch-action: manipulation;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.appCard:hover {
-  background-color: #f1f5f9;
-  border-color: #cbd5e1;
-}
-
-.appCardContent {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.appCardLabel {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-  margin: 0;
-}
-
-.appCardDesc {
-  font-size: 11px;
-  color: var(--color-text-secondary);
-  margin: 0;
-  line-height: 1.3;
-}
-
-.appCardArrow {
-  width: 20px;
-  height: 20px;
-  color: var(--color-text-muted);
-  flex-shrink: 0;
-}
-
-/* Footer */
 .footer {
+  padding-top: var(--s-2);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
   text-align: center;
-  padding: 16px 0 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  color: var(--ink-3);
 }
 
-.footerText {
-  font-size: 11px;
-  color: var(--color-text-muted);
+.footer p {
   margin: 0;
 }
 
-/* Responsive adjustment for 320px screens */
-@media (max-width: 340px) {
-  .container {
-    padding: 12px 8px 32px;
-    gap: 12px;
+/* ---------- HP sempit (320–359): judul dan suhu dikecilkan agar tidak meluap ---------- */
+
+@media (max-width: 359px) {
+  .brandTitle {
+    font-size: var(--fs-title);
   }
 
-  .card {
-    padding: 12px 10px;
+  .day {
+    padding: var(--s-2);
   }
 
-  .weatherGrid {
-    gap: 4px;
+  .temp {
+    font-size: 23px;
+  }
+}
+
+/* ---------- 600–899: satu kolom, maks 640 ---------- */
+
+@media (min-width: 600px) {
+  .page {
+    max-width: 640px;
+    padding: var(--s-5) var(--s-5) 40px;
   }
 
-  .weatherCol {
-    padding: 8px 2px;
+  .productStrip {
+    grid-auto-columns: calc((100% - 2 * var(--s-2)) / 3);
+  }
+}
+
+/* ---------- ≥ 900: dua kolom, maks 1040 ---------- */
+
+@media (min-width: 900px) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    align-items: start;
+    gap: var(--s-4);
+    max-width: 1040px;
   }
 
-  .weatherDayLabel {
-    font-size: 10px;
+  .header,
+  .footer {
+    grid-column: 1 / -1;
   }
 
-  .weatherTemp {
-    font-size: 11px;
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  /* Kanan: Portal Aplikasi di atas CiMart (urutan DOM tetap urutan HP). */
+  .appsFirst {
+    order: -1;
+  }
+
+  .brandTitle {
+    font-size: var(--fs-num);
+  }
+
+  .statusWord {
+    font-size: 40px;
+  }
+
+  .temp {
+    font-size: var(--fs-hero);
+  }
+
+  .productStrip {
+    grid-auto-columns: calc((100% - var(--s-2)) / 2);
   }
 }
